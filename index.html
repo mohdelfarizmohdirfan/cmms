@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10Star Cinemas | Projector & Booth CMMS</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 48px; }
+    header {
+      background: linear-gradient(90deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: var(--accent); color: #0f172a; font-weight: 800; font-size: 14px;
+      padding: 6px 10px; border-radius: 6px; letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 6px; padding: 8px 14px;
+      font-size: 13px; font-weight: 600; transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #334155; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    nav {
+      display: flex; gap: 8px; padding: 12px 24px; background: #131c31;
+      border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); padding: 8px 16px; border-radius: 6px; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--accent); border: 1px solid var(--border); }
+
+    main { max-width: 1400px; margin: 24px auto; padding: 0 20px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    .kpi-val { font-size: 28px; font-weight: 800; margin: 6px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .branch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+    .branch-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .branch-card:hover { border-color: var(--accent); }
+    .branch-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .branch-code { font-weight: 800; font-size: 15px; color: var(--accent); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-ok { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .badge-warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge-danger { background: rgba(239,68,68,0.18); color: #f87171; }
+    .badge-info { background: rgba(56,189,248,0.15); color: #38bdf8; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+    input, select, textarea {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 12px; font-size: 13px;
+    }
+    input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th { background: #131c31; color: var(--muted); font-weight: 600; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .progress-bar { width: 110px; height: 7px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; border-radius: 999px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .checklist-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; margin-top: 6px; }
+    .check-item {
+      background: #0f172a; border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px;
+      display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;
+    }
+    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .alert-banner {
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #22c55e; color: #052e16;
+      padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px;
+      display: none; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">10STAR</div>
+    <div>
+      <h1>Projector & Booth CMMS Portal</h1>
+      <p>Sabah & Selangor Circuit • Integrator: Cine Technica</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="pill" id="draftStatus">Connecting...</span>
+    <button class="btn-secondary btn-sm" onclick="syncNow()">Sync Now</button>
+    <button class="btn-secondary btn-sm" onclick="configureSheet()">Set Sheet Link</button>
+    <button class="btn-primary btn-sm" onclick="switchTab('maintenance')">+ Log Booth Service</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">1. Fleet Overview</button>
+  <button class="tab-btn" data-tab="registry" onclick="switchTab('registry')">2. Projector & IMB Registry (37)</button>
+  <button class="tab-btn" data-tab="maintenance" onclick="switchTab('maintenance')">3. Log Booth Maintenance</button>
+  <button class="tab-btn" data-tab="logs" onclick="switchTab('logs')">4. Service History</button>
+  <button class="tab-btn" data-tab="kdm" onclick="switchTab('kdm')">5. Studio KDM Export & Transfers</button>
+</nav>
+
+<main>
+  <!-- TAB 1: DASHBOARD -->
+  <section id="view-dashboard" class="view active">
+    <div id="auditBanner" class="alert-banner"></div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="section-title">
+        <span>Cinema Branches (Click any branch to inspect halls)</span>
+        <span style="font-size:12px;color:var(--muted);">6 Sabah • 1 Selangor</span>
+      </div>
+      <div class="branch-grid" id="branchGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Priority Watchlist: Lamp Lifespan (>=85%) & Missing Audit Data</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset ID</th>
+              <th>Branch & Hall</th>
+              <th>Projector</th>
+              <th>Light Source</th>
+              <th>Runtime / Rated</th>
+              <th>Issue / Action Needed</th>
+              <th>Quick Action</th>
+            </tr>
+          </thead>
+          <tbody id="watchlistBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: REGISTRY -->
+  <section id="view-registry" class="view">
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Search QR ID, Serial, Model, Hall..." oninput="renderRegistry()" style="min-width:250px;" />
+      <select id="branchFilter" onchange="renderRegistry()">
+        <option value="ALL">All 7 Branches (37 Screens)</option>
+      </select>
+      <select id="lightFilter" onchange="renderRegistry()">
+        <option value="ALL">All Light Sources</option>
+        <option value="Laser">Laser Phosphor (22)</option>
+        <option value="Xenon">Xenon Arc Lamp (9)</option>
+        <option value="Dual">NEC Dual-Lamp (6)</option>
+      </select>
+      <select id="statusFilter" onchange="renderRegistry()">
+        <option value="ALL">All Statuses</option>
+        <option value="ALERT">85%+ Lamp Alert Only</option>
+        <option value="AUDIT">Missing Serial / Audit Gap</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>QR Asset ID</th>
+            <th>Hall</th>
+            <th>Projector & Serial</th>
+            <th>Light Source & Hours</th>
+            <th>Media Server (IMB/IMS)</th>
+            <th>Specs (Seats / Ratio / Audio)</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="registryBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: LOG MAINTENANCE -->
+  <section id="view-maintenance" class="view">
+    <div class="card">
+      <div class="section-title">
+        <span>Booth Service & Preventive Maintenance Form</span>
+        <span style="font-size:12px; color:#4ade80;" id="autoSaveIndicator">Draft synced locally</span>
+      </div>
+      <form id="mntForm" onsubmit="submitMaintenance(event)">
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label>Scan / Select Projector QR Tag *</label>
+            <select id="fProjector" required onchange="onProjectorSelect()"></select>
+          </div>
+          <div class="form-group">
+            <label>Auto-Linked Branch & Hall</label>
+            <input type="text" id="fHallInfo" readonly style="opacity:0.8;" />
+          </div>
+          <div class="form-group">
+            <label>Auto-Linked KDM Media Server</label>
+            <input type="text" id="fServerInfo" readonly style="opacity:0.8;" />
+          </div>
+          <div class="form-group">
+            <label>Maintenance Category *</label>
+            <select id="fCategory" required onchange="saveDraft()">
+              <option value="Preventive (Routine PM)">Preventive (Routine PM)</option>
+              <option value="Lamp Replacement">Lamp Replacement (Resets Bulb Hours to 0)</option>
+              <option value="Corrective / Breakdown">Corrective / Breakdown</option>
+              <option value="Firmware Update">Firmware Update</option>
+              <option value="Optical Calibration">Optical Calibration</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Service Date *</label>
+            <input type="date" id="fDate" required onchange="saveDraft()" />
+          </div>
+          <div class="form-group">
+            <label>Projector Runtime Hours at Service *</label>
+            <input type="number" id="fHours" min="0" required oninput="saveDraft()" />
+          </div>
+          <div class="form-group">
+            <label>Measured Screen Brightness (fL — Target 14.0)</label>
+            <input type="number" step="0.1" id="fBrightness" placeholder="e.g. 14.1" oninput="saveDraft()" />
+          </div>
+          <div class="form-group">
+            <label>Booth / Exhaust Temp (°C)</label>
+            <input type="number" step="0.1" id="fTemp" placeholder="e.g. 32.5" oninput="saveDraft()" />
+          </div>
+          <div class="form-group">
+            <label>Parts Cost (MYR)</label>
+            <input type="number" step="0.01" id="fCost" value="0" oninput="saveDraft()" />
+          </div>
+          <div class="form-group">
+            <label>Performed By *</label>
+            <input type="text" id="fTech" placeholder="Branch Tech or Cine Technica Engineer" required oninput="saveDraft()" />
+          </div>
+          <div class="form-group">
+            <label>Post-Service Operational Status</label>
+            <select id="fStatus" onchange="saveDraft()">
+              <option value="Active">Active (Screen Ready)</option>
+              <option value="Needs Attention">Needs Attention (Monitoring)</option>
+              <option value="Down / Awaiting Parts">Down / Awaiting Parts</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>New Firmware Version (Optional)</label>
+            <input type="text" id="fFirmware" placeholder="Leave blank if unchanged" oninput="saveDraft()" />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label id="checklistTitle">Standard Booth Checklist</label>
+          <div class="checklist-box" id="checklistContainer"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:18px;">
+          <label>Technician Remarks / Diagnostic Notes</label>
+          <textarea id="fNotes" rows="3" placeholder="Record bulb serial numbers, error codes, filter condition..." oninput="saveDraft()"></textarea>
+        </div>
+
+        <div style="display:flex; gap:12px;">
+          <button type="submit" class="btn-primary">Submit Maintenance Record</button>
+          <button type="button" class="btn-secondary" onclick="clearDraft()">Clear Form Draft</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- TAB 4: SERVICE HISTORY -->
+  <section id="view-logs" class="view">
+    <div class="card">
+      <div class="section-title">
+        <span>Submitted Maintenance History</span>
+        <button class="btn-secondary btn-sm" onclick="exportLogsCSV()">Download Logs CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Date</th>
+              <th>Hall & Projector</th>
+              <th>Category</th>
+              <th>Hours Logged</th>
+              <th>fL / Temp</th>
+              <th>Checklist & Notes</th>
+              <th>Tech & Cost</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: STUDIO KDM EXPORT & TRANSFERS -->
+  <section id="view-kdm" class="view">
+    <div class="card" style="margin-bottom:24px;">
+      <div class="section-title">
+        <span>1-Click Studio TCN / KDM Technical Sheet Generator</span>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+        Export live projector &amp; IMB/IMS serial numbers for any branch in distributor-ready CSV format, or update missing KDM delivery emails below.
+      </p>
+      <div class="filters">
+        <select id="kdmBranchSelect" onchange="renderKdmPreview()"></select>
+        <button class="btn-primary" onclick="downloadBranchKdmCSV()">Download Branch Studio KDM Sheet (.CSV)</button>
+        <button class="btn-secondary" onclick="editBranchKdmEmail()">Update Branch KDM Email</button>
+      </div>
+      <div id="kdmBranchMeta" style="font-size:13px; margin-bottom:12px; color:var(--blue);"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Screen</th>
+              <th>Server Make & Model</th>
+              <th>Server Serial (KDM Target)</th>
+              <th>Server FW</th>
+              <th>Projector Make & Model</th>
+              <th>Projector Serial</th>
+              <th>Audio / Seats / Ratio / HFR</th>
+            </tr>
+          </thead>
+          <tbody id="kdmPreviewBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Inter-Branch Asset Swap & Replacement History</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Transfer ID</th>
+              <th>Asset ID</th>
+              <th>Origin / Source</th>
+              <th>Destination Hall</th>
+              <th>Transfer Notes</th>
+            </tr>
+          </thead>
+          <tbody id="transferBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">Saved!</div>
+
+<script>
+// No business data is stored in this file. All records are loaded from the linked Google Sheet.
+const INITIAL_BRANCHES = [];
+const RAW_SCREENS = [];
+const INITIAL_LOGS = [];
+const TRANSFERS = [];
+
+const CHECKLISTS = {
+  Laser: ["Air Intake Filters Cleaned", "Laser Phosphor Cooling & Chiller Checked", "Optical Port Window Dusted", "IMB/Server RAID Storage Health Checked", "DCI 14.0 fL & Color Test Pattern Verified"],
+  Xenon: ["Xenon Bulb Hours & Strike Count Logged", "Exhaust Duct CFM & Fan Checked", "UV Blocker & Reflector Inspected", "XYZ Lamp Alignment Checked", "Air Intake Filters Cleaned"],
+  Dual: ["Dual-Lamp Pair Runtime Balance Checked", "Intake & Optical Air Filters Cleaned", "GDC SR-1000 RAID & KDM Clock Checked", "Screen Brightness & Focus Verified"]
+};
+
+let state = { branches: [], screens: [], logs: [] };
+
+function buildInitialScreens() {
+  return RAW_SCREENS.map(r => {
+    const pad = String(r[1]).padStart(2, "0");
+    return {
+      branch: r[0], screenNum: r[1],
+      hallId: `${r[0]}-H${pad}`,
+      prjId: `PRJ-${r[0]}-H${pad}`,
+      srvId: `SRV-${r[0]}-H${pad}`,
+      srvMake: r[2], srvModel: r[3], srvSerial: r[4], srvFw: r[5],
+      prjMake: r[6], prjModel: r[7], prjSerial: r[8], prjFw: r[9],
+      lightType: r[10], ratedHrs: r[11], runtimeHrs: r[12],
+      seats: r[13], ratio: r[14], installDate: r[15], notes: r[16],
+      status: "Active"
+    };
+  });
+}
+
+const LS_KEY = "10star_cmms_v1";
+const Q_KEY = "10star_cmms_queue";
+let API_URL = localStorage.getItem("10star_cmms_api") || "";
+let API_KEY = localStorage.getItem("10star_cmms_key") || "";
+let flushing = false;
+
+function esc(v) {
+  return String(v === undefined || v === null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function setPill(text, mode) {
+  const p = document.getElementById("draftStatus");
+  if (!p) return;
+  p.textContent = text;
+  const c = mode === "ok" ? ["rgba(34,197,94,0.15)", "#4ade80", "rgba(34,197,94,0.3)"]
+          : mode === "warn" ? ["rgba(245,158,11,0.18)", "#fbbf24", "rgba(245,158,11,0.3)"]
+          : ["rgba(239,68,68,0.18)", "#f87171", "rgba(239,68,68,0.3)"];
+  p.style.background = c[0]; p.style.color = c[1]; p.style.borderColor = c[2];
+}
+
+function loadState() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) {}
+  state = (saved && saved.screens) ? saved : { branches: [], screens: [], logs: [] };
+}
+
+function saveState() {
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+
+// ---------- Google Sheets sync ----------
+function getQueue() { try { return JSON.parse(localStorage.getItem(Q_KEY)) || []; } catch (e) { return []; } }
+function setQueue(q) { localStorage.setItem(Q_KEY, JSON.stringify(q)); }
+
+async function apiGet() {
+  const url = API_URL + (API_URL.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(API_KEY);
+  const r = await fetch(url);
+  return r.json();
+}
+async function apiPost(action, data) {
+  const r = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ key: API_KEY, action, data })
+  });
+  return r.json();
+}
+
+function pushOp(action, data, tempId) {
+  if (!API_URL) { setPill("Local only (no sheet linked)", "warn"); return; }
+  const q = getQueue();
+  q.push({ action, data, tempId: tempId || null });
+  setQueue(q);
+  flushQueue();
+}
+
+async function flushQueue() {
+  if (!API_URL || flushing) return;
+  flushing = true;
+  try {
+    let q = getQueue();
+    while (q.length) {
+      const op = q[0];
+      let res;
+      try { res = await apiPost(op.action, op.data); }
+      catch (e) { setPill("Offline - " + q.length + " change(s) waiting to sync", "warn"); return; }
+      if (!res.ok) { setPill("Sheet error: " + (res.error || "unknown"), "bad"); return; }
+      if (res.id && op.tempId) {
+        const lg = state.logs.find(l => l.id === op.tempId);
+        if (lg) lg.id = res.id;
+        saveState(); renderLogs();
+      }
+      q.shift(); setQueue(q);
+    }
+    setPill("Synced with Google Sheets", "ok");
+  } finally { flushing = false; }
+}
+
+async function syncFromSheet(full) {
+  if (!API_URL) { setPill("Local only (no sheet linked)", "warn"); return; }
+  await flushQueue();
+  if (getQueue().length) return;
+  try {
+    const j = await apiGet();
+    if (!j.ok) { setPill("Sheet error: " + (j.error || "unknown"), "bad"); return; }
+    if (!j.screens.length) { setPill("Sheet is empty - import the xlsx first", "bad"); return; }
+    state.branches = j.branches.map(b => Object.assign({}, b, { zip: String(b.zip), phone: String(b.phone) }));
+    state.screens = j.screens.map(r => Object.assign({}, r, {
+      screenNum: Number(r.screenNum), ratedHrs: Number(r.ratedHrs), runtimeHrs: Number(r.runtimeHrs),
+      seats: Number(r.seats), srvSerial: String(r.srvSerial), prjSerial: String(r.prjSerial),
+      srvFw: String(r.srvFw), prjFw: String(r.prjFw), notes: String(r.notes || ""), status: r.status || "Active"
+    }));
+    state.logs = j.logs.map(l => Object.assign({}, l, {
+      hours: Number(l.hours), cost: Number(l.cost || 0), fl: String(l.fl), temp: String(l.temp),
+      notes: String(l.notes || "-"),
+      checklist: String(l.checklist || "").split(" | ").filter(Boolean)
+    }));
+    TRANSFERS.length = 0; j.transfers.forEach(t => TRANSFERS.push(t));
+    saveState();
+    if (full) initDropdowns();
+    renderAll();
+    setPill("Synced with Google Sheets", "ok");
+  } catch (e) {
+    setPill("Offline - showing last saved data", "warn");
+  }
+}
+
+async function syncNow() { await syncFromSheet(true); showToast("Sync finished"); }
+
+function configureSheet() {
+  const url = prompt("Paste the Apps Script Web App URL (ends with /exec):", API_URL);
+  if (url === null) return;
+  const key = prompt("Enter the access key (same as ACCESS_KEY in Code.gs):", API_KEY);
+  if (key === null) return;
+  API_URL = url.trim(); API_KEY = key.trim();
+  localStorage.setItem("10star_cmms_api", API_URL);
+  localStorage.setItem("10star_cmms_key", API_KEY);
+  syncNow();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(`view-${tab}`).classList.add("active");
+}
+
+function initDropdowns() {
+  const bf = document.getElementById("branchFilter");
+  const kb = document.getElementById("kdmBranchSelect");
+  bf.innerHTML = `<option value="ALL">All 7 Branches (37 Screens)</option>`;
+  kb.innerHTML = "";
+  state.branches.forEach(b => {
+    const count = state.screens.filter(s => s.branch === b.code).length;
+    bf.innerHTML += `<option value="${b.code}">${b.code} — ${b.name} (${count})</option>`;
+    kb.innerHTML += `<option value="${b.code}">${b.code} — ${b.name} (${b.city})</option>`;
+  });
+
+  const fp = document.getElementById("fProjector");
+  fp.innerHTML = "";
+  state.screens.forEach(s => {
+    fp.innerHTML += `<option value="${s.prjId}">${s.prjId} | ${s.prjMake} ${s.prjModel} (${s.hallId})</option>`;
+  });
+  document.getElementById("fDate").valueAsDate = new Date();
+  onProjectorSelect();
+  restoreDraft();
+}
+
+function renderDashboard() {
+  const totalSeats = state.screens.reduce((a, s) => a + s.seats, 0);
+  const lampAlerts = state.screens.filter(s => s.runtimeHrs >= s.ratedHrs * 0.85);
+  const missingSerials = state.screens.filter(s => s.prjSerial === "MISSING");
+  const missingKdm = state.branches.filter(b => !b.kdmEmail);
+
+  const banner = document.getElementById("auditBanner");
+  if (!state.screens.length) {
+    banner.style.display = "flex";
+    banner.innerHTML = `<div><strong>No data loaded yet.</strong> Click "Set Sheet Link" at the top and enter the Apps Script URL and access key.</div>`;
+  } else if (missingSerials.length || missingKdm.length) {
+    banner.style.display = "flex";
+    banner.innerHTML = `
+      <div>
+        <strong>Audit Gaps Detected from Spreadsheet:</strong>
+        ${missingSerials.length} projector serial(s) pending booth check at 1ACC •
+        ${missingKdm.length} branch KDM email(s) missing (${missingKdm.map(b=>b.code).join(", ")}).
+      </div>
+      <button class="btn-secondary btn-sm" onclick="filterAuditGaps()">Fix Serials Now</button>
+    `;
+  } else {
+    banner.style.display = "none";
+  }
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="card">
+      <div class="kpi-label">Active Cinema Fleet</div>
+      <div class="kpi-val">37 Screens</div>
+      <div class="kpi-sub">7 Branches • ${totalSeats.toLocaleString()} Total Seats</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Light Source Mix</div>
+      <div class="kpi-val" style="color:var(--blue);">22 Laser</div>
+      <div class="kpi-sub">9 Xenon Arc • 6 NEC Dual-Lamp</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">85%+ Lamp Alerts</div>
+      <div class="kpi-val" style="color:${lampAlerts.length ? 'var(--amber)' : 'var(--green)'};">${lampAlerts.length} Units</div>
+      <div class="kpi-sub">Requires bulb order / swap planning</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Maintenance Logs</div>
+      <div class="kpi-val" style="color:var(--green);">${state.logs.length}</div>
+      <div class="kpi-sub">Shared via Google Sheets</div>
+    </div>
+  `;
+
+  const bg = document.getElementById("branchGrid");
+  bg.innerHTML = state.branches.map(b => {
+    const halls = state.screens.filter(s => s.branch === b.code);
+    const seats = halls.reduce((a, s) => a + s.seats, 0);
+    const alerts = halls.filter(s => s.runtimeHrs >= s.ratedHrs * 0.85 || s.prjSerial === "MISSING").length;
+    const models = [...new Set(halls.map(h => h.prjModel))].join(", ");
+    return `
+      <div class="branch-card" onclick="openBranchInRegistry('${b.code}')" style="cursor:pointer;">
+        <div class="branch-top">
+          <div>
+            <span class="branch-code">${b.code}</span>
+            <div style="font-weight:600;font-size:14px;">${b.name}</div>
+          </div>
+          <span class="badge ${alerts ? 'badge-warn' : 'badge-ok'}">${alerts ? alerts + ' Action(s)' : 'Healthy'}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">${b.city}, ${b.state} • ${halls.length} Screens • ${seats} Seats</div>
+        <div style="font-size:12px;">Projectors: <strong>${models}</strong></div>
+        <div style="font-size:11px;color:${b.kdmEmail ? 'var(--muted)' : '#fbbf24'};">
+          KDM: ${esc(b.kdmEmail) || 'MISSING KDM EMAIL'}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const watchItems = state.screens.filter(s => s.runtimeHrs >= s.ratedHrs * 0.85 || s.prjSerial === "MISSING" || s.status !== "Active");
+  const wb = document.getElementById("watchlistBody");
+  wb.innerHTML = watchItems.length ? watchItems.map(s => {
+    const pct = Math.round((s.runtimeHrs / s.ratedHrs) * 100);
+    const issue = s.prjSerial === "MISSING"
+      ? `<span class="badge badge-warn">Missing Chassis Serial</span>`
+      : `<span class="badge badge-danger">${pct}% Bulb Lifespan Reached</span>`;
+    return `
+      <tr>
+        <td><strong>${s.prjId}</strong></td>
+        <td>${s.hallId}</td>
+        <td>${s.prjMake} ${s.prjModel}<br><span style="font-size:11px;color:var(--muted);">S/N: ${esc(s.prjSerial)}</span></td>
+        <td>${s.lightType}</td>
+        <td>${s.runtimeHrs.toLocaleString()} / ${s.ratedHrs.toLocaleString()} h</td>
+        <td>${issue}</td>
+        <td>
+          ${s.prjSerial === "MISSING"
+            ? `<button class="btn-secondary btn-sm" onclick="promptSerial('${s.prjId}')">Enter Serial</button>`
+            : `<button class="btn-primary btn-sm" onclick="quickLog('${s.prjId}')">Log Lamp Swap</button>`}
+        </td>
+      </tr>
+    `;
+  }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">All screens are healthy with zero pending alerts!</td></tr>`;
+}
+
+function renderRegistry() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  const bf = document.getElementById("branchFilter").value;
+  const lf = document.getElementById("lightFilter").value;
+  const sf = document.getElementById("statusFilter").value;
+
+  const filtered = state.screens.filter(s => {
+    if (bf !== "ALL" && s.branch !== bf) return false;
+    if (lf !== "ALL" && s.lightType !== lf) return false;
+    if (sf === "ALERT" && s.runtimeHrs < s.ratedHrs * 0.85) return false;
+    if (sf === "AUDIT" && s.prjSerial !== "MISSING") return false;
+    if (q) {
+      const hay = `${s.prjId} ${s.hallId} ${s.prjMake} ${s.prjModel} ${s.prjSerial} ${s.srvMake} ${s.srvModel} ${s.srvSerial} ${s.notes}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("registryBody").innerHTML = filtered.map(s => {
+    const pct = Math.min(100, Math.round((s.runtimeHrs / s.ratedHrs) * 100));
+    const barColor = pct >= 95 ? "var(--red)" : pct >= 85 ? "var(--amber)" : "var(--green)";
+    const statusBadge = s.status !== "Active"
+      ? `<span class="badge badge-danger">${s.status}</span>`
+      : pct >= 85 ? `<span class="badge badge-warn">85%+ Lamp Alert</span>` : `<span class="badge badge-ok">Active</span>`;
+
+    return `
+      <tr>
+        <td><strong>${s.prjId}</strong></td>
+        <td><strong>${s.hallId}</strong></td>
+        <td>
+          ${s.prjMake} <strong>${s.prjModel}</strong><br>
+          <span style="font-size:11px;color:${s.prjSerial==='MISSING'?'#fbbf24':'var(--muted)'};">
+            S/N: ${esc(s.prjSerial)} • FW: ${s.prjFw}
+          </span>
+        </td>
+        <td>
+          <span class="badge badge-info">${s.lightType}</span>
+          <div style="font-size:12px;margin-top:3px;">${s.runtimeHrs.toLocaleString()} / ${s.ratedHrs.toLocaleString()} hrs (${pct}%)</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${barColor};"></div></div>
+        </td>
+        <td>
+          ${s.srvMake} ${s.srvModel}<br>
+          <span style="font-size:11px;color:var(--muted);">S/N: ${s.srvSerial} • FW: ${s.srvFw}</span>
+        </td>
+        <td style="font-size:12px;">
+          ${s.seats} seats • ${s.ratio}<br>
+          <span style="color:var(--muted);">7.1 Audio • HFR: Yes</span>
+        </td>
+        <td>${statusBadge}</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-primary btn-sm" onclick="quickLog('${s.prjId}')">Log PM</button>
+            <button class="btn-secondary btn-sm" onclick="promptSerial('${s.prjId}')">Edit S/N</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function onProjectorSelect() {
+  const prjId = document.getElementById("fProjector").value;
+  const s = state.screens.find(x => x.prjId === prjId);
+  if (!s) return;
+  const b = state.branches.find(x => x.code === s.branch) || { name: s.branch };
+  document.getElementById("fHallInfo").value = `${s.hallId} — ${b.name} (${s.seats} seats)`;
+  document.getElementById("fServerInfo").value = `${s.srvId} | ${s.srvMake} ${s.srvModel} (S/N: ${s.srvSerial})`;
+  document.getElementById("fHours").value = s.runtimeHrs;
+
+  document.getElementById("checklistTitle").textContent = `Adaptive Booth Checklist — ${s.prjMake} ${s.prjModel} (${s.lightType})`;
+  const items = CHECKLISTS[s.lightType] || CHECKLISTS.Laser;
+  document.getElementById("checklistContainer").innerHTML = items.map((item, idx) => `
+    <label class="check-item">
+      <input type="checkbox" name="chkItem" value="${item}" onchange="saveDraft()" checked />
+      <span>${item}</span>
+    </label>
+  `).join("");
+}
+
+function saveDraft() {
+  const checked = [...document.querySelectorAll('input[name="chkItem"]:checked')].map(c => c.value);
+  const draft = {
+    prjId: document.getElementById("fProjector").value,
+    cat: document.getElementById("fCategory").value,
+    date: document.getElementById("fDate").value,
+    hours: document.getElementById("fHours").value,
+    fl: document.getElementById("fBrightness").value,
+    temp: document.getElementById("fTemp").value,
+    cost: document.getElementById("fCost").value,
+    tech: document.getElementById("fTech").value,
+    status: document.getElementById("fStatus").value,
+    fw: document.getElementById("fFirmware").value,
+    notes: document.getElementById("fNotes").value,
+    checked
+  };
+  localStorage.setItem("10star_cmms_draft", JSON.stringify(draft));
+  document.getElementById("autoSaveIndicator").textContent = "Offline draft auto-saved (" + new Date().toLocaleTimeString() + ")";
+}
+
+function restoreDraft() {
+  const raw = localStorage.getItem("10star_cmms_draft");
+  if (!raw) return;
+  const d = JSON.parse(raw);
+  if (d.prjId) document.getElementById("fProjector").value = d.prjId;
+  onProjectorSelect();
+  if (d.cat) document.getElementById("fCategory").value = d.cat;
+  if (d.date) document.getElementById("fDate").value = d.date;
+  if (d.hours !== undefined) document.getElementById("fHours").value = d.hours;
+  if (d.fl) document.getElementById("fBrightness").value = d.fl;
+  if (d.temp) document.getElementById("fTemp").value = d.temp;
+  if (d.cost !== undefined) document.getElementById("fCost").value = d.cost;
+  if (d.tech) document.getElementById("fTech").value = d.tech;
+  if (d.status) document.getElementById("fStatus").value = d.status;
+  if (d.fw) document.getElementById("fFirmware").value = d.fw;
+  if (d.notes) document.getElementById("fNotes").value = d.notes;
+}
+
+function clearDraft() {
+  localStorage.removeItem("10star_cmms_draft");
+  document.getElementById("mntForm").reset();
+  document.getElementById("fDate").valueAsDate = new Date();
+  onProjectorSelect();
+  showToast("Draft cleared");
+}
+
+function submitMaintenance(e) {
+  e.preventDefault();
+  const prjId = document.getElementById("fProjector").value;
+  const s = state.screens.find(x => x.prjId === prjId);
+  if (!s) { alert("No projector selected. Link the Google Sheet first."); return; }
+  const cat = document.getElementById("fCategory").value;
+  const hoursInput = Number(document.getElementById("fHours").value);
+  const fw = document.getElementById("fFirmware").value.trim();
+  const checked = [...document.querySelectorAll('input[name="chkItem"]:checked')].map(c => c.value);
+
+  if (cat !== "Lamp Replacement" && hoursInput < s.runtimeHrs) {
+    if (!confirm(`Entered hours (${hoursInput}) are lower than current logged hours (${s.runtimeHrs}). Continue anyway?`)) return;
+  }
+
+  const newLog = {
+    id: API_URL ? `TMP-${Date.now()}` : `MNT-2026-${String(state.logs.length + 1).padStart(4, "0")}`,
+    date: document.getElementById("fDate").value,
+    prjId: s.prjId,
+    hallId: s.hallId,
+    model: `${s.prjMake} ${s.prjModel}`,
+    cat,
+    hours: hoursInput,
+    fl: document.getElementById("fBrightness").value || "-",
+    temp: document.getElementById("fTemp").value || "-",
+    cost: Number(document.getElementById("fCost").value || 0),
+    tech: document.getElementById("fTech").value,
+    notes: document.getElementById("fNotes").value || "-",
+    checklist: checked
+  };
+
+  state.logs.unshift(newLog);
+  s.runtimeHrs = (cat === "Lamp Replacement") ? 0 : hoursInput;
+  s.status = document.getElementById("fStatus").value;
+  if (fw) s.prjFw = fw;
+
+  saveState();
+  pushOp("addLog", { log: newLog, prjId: s.prjId, runtimeHrs: s.runtimeHrs, status: s.status, prjFw: s.prjFw }, newLog.id);
+  localStorage.removeItem("10star_cmms_draft");
+  renderAll();
+  switchTab("logs");
+  showToast(cat === "Lamp Replacement" ? "Lamp swap logged & hours reset to 0!" : "Maintenance record saved!");
+}
+
+function renderLogs() {
+  document.getElementById("logsBody").innerHTML = state.logs.map(l => `
+    <tr>
+      <td><strong>${l.id}</strong></td>
+      <td>${l.date}</td>
+      <td><strong>${l.hallId}</strong><br><span style="font-size:11px;color:var(--muted);">${l.model}</span></td>
+      <td><span class="badge ${l.cat==='Lamp Replacement'?'badge-info':'badge-ok'}">${l.cat}</span></td>
+      <td>${l.hours.toLocaleString()} h</td>
+      <td>${l.fl} fL / ${l.temp} °C</td>
+      <td style="max-width:340px;">
+        <div style="font-size:11px;color:var(--blue);">${esc(l.checklist.join(" • "))}</div>
+        <div style="font-size:12px;margin-top:2px;">${esc(l.notes)}</div>
+      </td>
+      <td>${esc(l.tech)}<br><span style="font-size:11px;color:var(--muted);">RM ${Number(l.cost).toFixed(2)}</span></td>
+    </tr>
+  `).join("");
+}
+
+function renderKdmPreview() {
+  const code = document.getElementById("kdmBranchSelect").value;
+  const b = state.branches.find(x => x.code === code);
+  if (!b) { document.getElementById("kdmBranchMeta").innerHTML = ""; document.getElementById("kdmPreviewBody").innerHTML = ""; document.getElementById("transferBody").innerHTML = ""; return; }
+  const halls = state.screens.filter(s => s.branch === code);
+
+  document.getElementById("kdmBranchMeta").innerHTML = `
+    <strong>${b.name} (${b.code})</strong> • ${b.city}, ${b.state} ${b.zip} •
+    Contact: ${b.contact} (${b.email}) •
+    KDM Delivery Email: <strong style="color:${b.kdmEmail?'#4ade80':'#fbbf24'};">${b.kdmEmail || 'MISSING — Click Update Branch KDM Email'}</strong>
+  `;
+
+  document.getElementById("kdmPreviewBody").innerHTML = halls.map(s => `
+    <tr>
+      <td>Screen ${s.screenNum}</td>
+      <td>${s.srvMake} ${s.srvModel}</td>
+      <td><strong>${s.srvSerial}</strong></td>
+      <td>${s.srvFw}</td>
+      <td>${s.prjMake} ${s.prjModel}</td>
+      <td>${s.prjSerial}</td>
+      <td>7.1 • ${s.seats} Seats • ${s.ratio} • HFR: Yes</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("transferBody").innerHTML = TRANSFERS.map(t => `
+    <tr>
+      <td><strong>${t.id}</strong></td>
+      <td>${t.asset}</td>
+      <td><span class="badge badge-warn">${t.from}</span></td>
+      <td><strong>${t.to}</strong></td>
+      <td>${t.notes}</td>
+    </tr>
+  `).join("");
+}
+
+function downloadBranchKdmCSV() {
+  const code = document.getElementById("kdmBranchSelect").value;
+  const b = state.branches.find(x => x.code === code);
+  if (!b) return;
+  const halls = state.screens.filter(s => s.branch === code);
+  let csv = `Theatre Name,${b.name}\nCircuit Code,${b.code}\nCity,${b.city}\nState,${b.state}\nBranch Email,${b.email}\nKDM Email,${b.kdmEmail || 'PENDING'}\n\n`;
+  csv += `Screen Number,Server Make,Server Model,Server Serial,Server Firmware,Projector Make,Projector Model,Projector Serial,Projector Firmware,Audio Type,Seat Count,Aspect Ratio,Integrator,HFR Capable\n`;
+  halls.forEach(s => {
+    csv += `${s.screenNum},${s.srvMake},${s.srvModel},${s.srvSerial},${s.srvFw},${s.prjMake},${s.prjModel},${s.prjSerial},${s.prjFw},7.1,${s.seats},${s.ratio},Cine Technica,Yes\n`;
+  });
+  triggerDownload(csv, `10Star_${b.code}_Studio_KDM_Server_Sheet.csv`);
+}
+
+function exportLogsCSV() {
+  let csv = `Log ID,Date,Hall ID,Projector ID,Model,Category,Runtime Hours,Brightness fL,Temp C,Cost MYR,Technician,Notes\n`;
+  state.logs.forEach(l => {
+    csv += `${l.id},${l.date},${l.hallId},${l.prjId},"${l.model}","${l.cat}",${l.hours},${l.fl},${l.temp},${l.cost},"${l.tech}","${String(l.notes).replace(/"/g,'""')}"\n`;
+  });
+  triggerDownload(csv, `10Star_Maintenance_History.csv`);
+}
+
+function triggerDownload(content, filename) {
+  const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function promptSerial(prjId) {
+  const s = state.screens.find(x => x.prjId === prjId);
+  if (!s) return;
+  const val = prompt(`Enter verified projector serial number for ${s.prjId} (${s.prjMake} ${s.prjModel}):`, s.prjSerial === "MISSING" ? "" : s.prjSerial);
+  if (val && val.trim()) {
+    s.prjSerial = val.trim();
+    saveState();
+    pushOp("updateScreen", { prjId: s.prjId, fields: { prjSerial: s.prjSerial } });
+    renderAll();
+    showToast(`Updated ${s.prjId} serial number!`);
+  }
+}
+
+function editBranchKdmEmail() {
+  const code = document.getElementById("kdmBranchSelect").value;
+  const b = state.branches.find(x => x.code === code);
+  if (!b) return;
+  const val = prompt(`Enter KDM delivery email for ${b.name} (${b.code}):`, b.kdmEmail || `kdm${b.code.toLowerCase()}@10star.com.my`);
+  if (val !== null) {
+    b.kdmEmail = val.trim();
+    saveState();
+    pushOp("updateBranch", { code: b.code, fields: { kdmEmail: b.kdmEmail } });
+    renderAll();
+    showToast(`Updated ${b.code} KDM email!`);
+  }
+}
+
+function openBranchInRegistry(code) {
+  document.getElementById("branchFilter").value = code;
+  document.getElementById("statusFilter").value = "ALL";
+  renderRegistry();
+  switchTab("registry");
+}
+
+function filterAuditGaps() {
+  document.getElementById("branchFilter").value = "ALL";
+  document.getElementById("statusFilter").value = "AUDIT";
+  renderRegistry();
+  switchTab("registry");
+}
+
+function quickLog(prjId) {
+  document.getElementById("fProjector").value = prjId;
+  onProjectorSelect();
+  switchTab("maintenance");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 2800);
+}
+
+function renderAll() {
+  renderDashboard();
+  renderRegistry();
+  renderLogs();
+  renderKdmPreview();
+}
+
+loadState();
+initDropdowns();
+renderAll();
+syncFromSheet(true);
+setInterval(() => { if (!document.hidden) syncFromSheet(false); }, 60000);
+window.addEventListener("online", () => syncFromSheet(false));
+</script>
+</body>
+</html>
