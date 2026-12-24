@@ -244,14 +244,46 @@
             <input type="text" id="fServerInfo" readonly style="opacity:0.8;" />
           </div>
           <div class="form-group">
+            <label>Projector Serial Number (verify / update)</label>
+            <input type="text" id="fPrjSerial" placeholder="Enter projector S/N" autocomplete="off" oninput="saveDraft()" />
+          </div>
+          <div class="form-group">
+            <label>Media Server Serial Number (verify / update)</label>
+            <input type="text" id="fSrvSerial" placeholder="Enter server S/N" autocomplete="off" oninput="saveDraft()" />
+          </div>
+          <div class="form-group">
             <label>Maintenance Category *</label>
-            <select id="fCategory" required onchange="saveDraft()">
+            <select id="fCategory" required onchange="onCategoryChange()">
               <option value="Preventive (Routine PM)">Preventive (Routine PM)</option>
               <option value="Lamp Replacement">Lamp Replacement (Resets Bulb Hours to 0)</option>
               <option value="Corrective / Breakdown">Corrective / Breakdown</option>
               <option value="Firmware Update">Firmware Update</option>
               <option value="Optical Calibration">Optical Calibration</option>
+              <option value="Parts Swapping">Parts Swapping (Exchange between halls)</option>
             </select>
+          </div>
+          <div id="swapPanel" style="display:none;grid-column:1/-1;border:1px solid rgba(245,158,11,0.45);background:rgba(245,158,11,0.07);border-radius:10px;padding:14px;">
+            <div style="font-weight:600;margin-bottom:10px;color:#fbbf24;">Parts Swapping — exchange equipment between two halls</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>What was swapped? *</label>
+                <select id="fSwapGroup" onchange="onSwapChange()">
+                  <option value="projector">Whole projector (halls exchange projectors)</option>
+                  <option value="server">Media server / IMB (halls exchange servers)</option>
+                  <option value="lamp">Lamp / light source (exchange runtime hours only)</option>
+                  <option value="other">Other part (log only, registry unchanged)</option>
+                </select>
+              </div>
+              <div class="form-group" id="swapTargetGroup">
+                <label>Swapped with hall *</label>
+                <select id="fSwapTarget" onchange="onSwapChange()"></select>
+              </div>
+              <div class="form-group" id="swapPartGroup" style="display:none;">
+                <label>Part swapped *</label>
+                <input type="text" id="fSwapPart" placeholder="e.g. Ballast, Lamp house, SSD" oninput="saveDraft()" />
+              </div>
+            </div>
+            <div id="swapPreview" style="font-size:12px;margin-top:10px;color:var(--muted);line-height:1.6;"></div>
           </div>
           <div class="form-group">
             <label>Service Date *</label>
@@ -406,6 +438,15 @@ const CHECKLISTS = {
   Dual: ["Dual-Lamp Pair Runtime Balance Checked", "Intake & Optical Air Filters Cleaned", "GDC SR-1000 RAID & KDM Clock Checked", "Screen Brightness & Focus Verified"]
 };
 
+CHECKLISTS["Parts Swapping"] = ["Power Down & Lock-Out Done Before Removal", "ESD Protection Used When Handling Parts", "Serial Numbers of Both Items Verified", "Cables / Connections Re-checked After Swap", "Power-On Test & Test Pattern / Test DCP OK", "Both Halls Confirmed Working"];
+
+const SWAP_FIELDS = {
+  projector: ["prjMake", "prjModel", "prjSerial", "prjFw", "lightType", "ratedHrs", "runtimeHrs"],
+  server: ["srvMake", "srvModel", "srvSerial", "srvFw"],
+  lamp: ["runtimeHrs"]
+};
+const SWAP_LABEL = { projector: "Projector", server: "Media server", lamp: "Lamp / light source", other: "Part" };
+
 let state = { branches: [], screens: [], logs: [] };
 
 function buildInitialScreens() {
@@ -477,7 +518,7 @@ async function apiPost(action, data) {
 function pushOp(action, data, tempId) {
   if (!API_URL) { setPill("Local only (no sheet linked)", "warn"); return; }
   const q = getQueue();
-  q.push({ action, data, tempId: tempId || null });
+  q.push({ action, data, tempIds: [].concat(tempId || []) });
   setQueue(q);
   flushQueue();
 }
@@ -493,12 +534,16 @@ async function flushQueue() {
       try { res = await apiPost(op.action, op.data); }
       catch (e) { setPill("Offline - " + q.length + " change(s) waiting to sync", "warn"); return; }
       if (!res.ok) { setPill("Sheet error: " + (res.error || "unknown"), "bad"); return; }
-      if (res.id && op.tempId) {
-        const lg = state.logs.find(l => l.id === op.tempId);
-        if (lg) lg.id = res.id;
+      const tmpIds = op.tempIds || (op.tempId ? [op.tempId] : []);
+      const newIds = res.ids || (res.id ? [res.id] : []);
+      if (tmpIds.length && newIds.length) {
+        tmpIds.forEach((t, i) => {
+          const lg = state.logs.find(l => l.id === t);
+          if (lg && newIds[i]) lg.id = newIds[i];
+        });
         saveState(); renderLogs();
       }
-      q.shift(); setQueue(q);
+      q = getQueue(); q.shift(); setQueue(q); // re-read: new changes may have been queued meanwhile
     }
     setPill("Synced with Google Sheets", "ok");
   } finally { flushing = false; }
@@ -555,7 +600,7 @@ function switchTab(tab) {
 function initDropdowns() {
   const bf = document.getElementById("branchFilter");
   const kb = document.getElementById("kdmBranchSelect");
-  bf.innerHTML = `<option value="ALL">All 7 Branches (37 Screens)</option>`;
+  bf.innerHTML = `<option value="ALL">All ${state.branches.length} Branches (${state.screens.length} Screens)</option>`;
   kb.innerHTML = "";
   state.branches.forEach(b => {
     const count = state.screens.filter(s => s.branch === b.code).length;
@@ -600,13 +645,13 @@ function renderDashboard() {
   document.getElementById("kpiGrid").innerHTML = `
     <div class="card">
       <div class="kpi-label">Active Cinema Fleet</div>
-      <div class="kpi-val">37 Screens</div>
-      <div class="kpi-sub">7 Branches • ${totalSeats.toLocaleString()} Total Seats</div>
+      <div class="kpi-val">${state.screens.length} Screens</div>
+      <div class="kpi-sub">${state.branches.length} Branches • ${totalSeats.toLocaleString()} Total Seats</div>
     </div>
     <div class="card">
       <div class="kpi-label">Light Source Mix</div>
-      <div class="kpi-val" style="color:var(--blue);">22 Laser</div>
-      <div class="kpi-sub">9 Xenon Arc • 6 NEC Dual-Lamp</div>
+      <div class="kpi-val" style="color:var(--blue);">${state.screens.filter(x => x.lightType === "Laser").length} Laser</div>
+      <div class="kpi-sub">${state.screens.filter(x => x.lightType === "Xenon").length} Xenon Arc • ${state.screens.filter(x => x.lightType === "Dual").length} NEC Dual-Lamp</div>
     </div>
     <div class="card">
       <div class="kpi-label">85%+ Lamp Alerts</div>
@@ -701,7 +746,7 @@ function renderRegistry() {
         <td>
           ${s.prjMake} <strong>${s.prjModel}</strong><br>
           <span style="font-size:11px;color:${s.prjSerial==='MISSING'?'#fbbf24':'var(--muted)'};">
-            S/N: ${esc(s.prjSerial)} • FW: ${s.prjFw}
+            S/N: ${esc(s.prjSerial)} • FW: ${esc(s.prjFw)}
           </span>
         </td>
         <td>
@@ -711,7 +756,7 @@ function renderRegistry() {
         </td>
         <td>
           ${s.srvMake} ${s.srvModel}<br>
-          <span style="font-size:11px;color:var(--muted);">S/N: ${s.srvSerial} • FW: ${s.srvFw}</span>
+          <span style="font-size:11px;color:var(--muted);">S/N: ${esc(s.srvSerial)} • FW: ${esc(s.srvFw)}</span>
         </td>
         <td style="font-size:12px;">
           ${s.seats} seats • ${s.ratio}<br>
@@ -735,17 +780,88 @@ function onProjectorSelect() {
   if (!s) return;
   const b = state.branches.find(x => x.code === s.branch) || { name: s.branch };
   document.getElementById("fHallInfo").value = `${s.hallId} — ${b.name} (${s.seats} seats)`;
-  document.getElementById("fServerInfo").value = `${s.srvId} | ${s.srvMake} ${s.srvModel} (S/N: ${s.srvSerial})`;
+  document.getElementById("fServerInfo").value = `${s.srvId} | ${s.srvMake} ${s.srvModel}`;
+  document.getElementById("fPrjSerial").value = (!s.prjSerial || s.prjSerial === "MISSING") ? "" : s.prjSerial;
+  document.getElementById("fSrvSerial").value = (!s.srvSerial || s.srvSerial === "MISSING") ? "" : s.srvSerial;
   document.getElementById("fHours").value = s.runtimeHrs;
 
-  document.getElementById("checklistTitle").textContent = `Adaptive Booth Checklist — ${s.prjMake} ${s.prjModel} (${s.lightType})`;
-  const items = CHECKLISTS[s.lightType] || CHECKLISTS.Laser;
-  document.getElementById("checklistContainer").innerHTML = items.map((item, idx) => `
+  applyCategoryUI();
+}
+
+function isSwapCat() { return document.getElementById("fCategory").value === "Parts Swapping"; }
+
+function selectedScreen() {
+  return state.screens.find(x => x.prjId === document.getElementById("fProjector").value);
+}
+
+function renderChecklist() {
+  const s = selectedScreen();
+  if (!s) return;
+  const swap = isSwapCat();
+  document.getElementById("checklistTitle").textContent = swap
+    ? `Parts Swapping Checklist — ${s.hallId}`
+    : `Adaptive Booth Checklist — ${s.prjMake} ${s.prjModel} (${s.lightType})`;
+  const items = swap ? CHECKLISTS["Parts Swapping"] : (CHECKLISTS[s.lightType] || CHECKLISTS.Laser);
+  document.getElementById("checklistContainer").innerHTML = items.map(item => `
     <label class="check-item">
-      <input type="checkbox" name="chkItem" value="${item}" onchange="saveDraft()" checked />
-      <span>${item}</span>
+      <input type="checkbox" name="chkItem" value="${esc(item)}" onchange="saveDraft()" checked />
+      <span>${esc(item)}</span>
     </label>
   `).join("");
+}
+
+function applyCategoryUI() {
+  const swap = isSwapCat();
+  document.getElementById("swapPanel").style.display = swap ? "block" : "none";
+  document.getElementById("fFirmware").disabled = swap;
+  if (swap) buildSwapTargets();
+  renderChecklist();
+  onSwapChange(true);
+}
+
+function onCategoryChange() { applyCategoryUI(); saveDraft(); }
+
+function buildSwapTargets() {
+  const sel = document.getElementById("fSwapTarget");
+  const cur = sel.value;
+  const me = document.getElementById("fProjector").value;
+  sel.innerHTML = `<option value="">— Select hall —</option>` + state.screens
+    .filter(x => x.prjId !== me)
+    .map(x => `<option value="${esc(x.prjId)}">${esc(x.hallId)} | ${esc(x.prjMake)} ${esc(x.prjModel)} | ${esc(x.srvMake)} ${esc(x.srvModel)}</option>`).join("");
+  if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
+
+function describeUnit(x, group) {
+  if (group === "projector") return `${x.prjMake} ${x.prjModel}, S/N ${x.prjSerial}, ${x.lightType}, ${Number(x.runtimeHrs).toLocaleString()} h`;
+  if (group === "server") return `${x.srvMake} ${x.srvModel}, S/N ${x.srvSerial}`;
+  return `${Number(x.runtimeHrs).toLocaleString()} h`;
+}
+
+function onSwapChange(noSave) {
+  const g = document.getElementById("fSwapGroup").value;
+  document.getElementById("swapTargetGroup").style.display = g === "other" ? "none" : "";
+  document.getElementById("swapPartGroup").style.display = g === "other" ? "" : "none";
+  const pv = document.getElementById("swapPreview");
+  const a = selectedScreen();
+  const b = state.screens.find(x => x.prjId === document.getElementById("fSwapTarget").value);
+  if (g === "other") {
+    pv.innerHTML = "Logged only. The Projector & IMB Registry will <strong>not</strong> change.";
+  } else if (!a || !b) {
+    pv.textContent = "Select the hall you swapped with to see what will change in the registry.";
+  } else {
+    pv.innerHTML = `<strong>${esc(a.hallId)}</strong> will receive: ${esc(describeUnit(b, g))}<br>` +
+      `<strong>${esc(b.hallId)}</strong> will receive: ${esc(describeUnit(a, g))}<br>` +
+      `The registry is updated for both halls when you save. Status applies to ${esc(a.hallId)} only.`;
+  }
+  if (!noSave) saveDraft();
+}
+
+function refreshProjectorOptions() {
+  const fp = document.getElementById("fProjector");
+  if (!fp) return;
+  const cur = fp.value;
+  fp.innerHTML = state.screens.map(x => `<option value="${esc(x.prjId)}">${esc(x.prjId)} | ${esc(x.prjMake)} ${esc(x.prjModel)} (${esc(x.hallId)})</option>`).join("");
+  if (state.screens.some(x => x.prjId === cur)) fp.value = cur;
 }
 
 function saveDraft() {
@@ -762,6 +878,11 @@ function saveDraft() {
     status: document.getElementById("fStatus").value,
     fw: document.getElementById("fFirmware").value,
     notes: document.getElementById("fNotes").value,
+    prjSerial: document.getElementById("fPrjSerial").value,
+    srvSerial: document.getElementById("fSrvSerial").value,
+    swapGroup: document.getElementById("fSwapGroup").value,
+    swapTarget: document.getElementById("fSwapTarget").value,
+    swapPart: document.getElementById("fSwapPart").value,
     checked
   };
   localStorage.setItem("10star_cmms_draft", JSON.stringify(draft));
@@ -774,7 +895,11 @@ function restoreDraft() {
   const d = JSON.parse(raw);
   if (d.prjId) document.getElementById("fProjector").value = d.prjId;
   onProjectorSelect();
-  if (d.cat) document.getElementById("fCategory").value = d.cat;
+  if (d.cat) { document.getElementById("fCategory").value = d.cat; applyCategoryUI(); }
+  if (d.swapGroup) document.getElementById("fSwapGroup").value = d.swapGroup;
+  if (d.swapTarget) document.getElementById("fSwapTarget").value = d.swapTarget;
+  if (d.swapPart) document.getElementById("fSwapPart").value = d.swapPart;
+  onSwapChange(true);
   if (d.date) document.getElementById("fDate").value = d.date;
   if (d.hours !== undefined) document.getElementById("fHours").value = d.hours;
   if (d.fl) document.getElementById("fBrightness").value = d.fl;
@@ -784,6 +909,8 @@ function restoreDraft() {
   if (d.status) document.getElementById("fStatus").value = d.status;
   if (d.fw) document.getElementById("fFirmware").value = d.fw;
   if (d.notes) document.getElementById("fNotes").value = d.notes;
+  if (d.prjSerial !== undefined) document.getElementById("fPrjSerial").value = d.prjSerial;
+  if (d.srvSerial !== undefined) document.getElementById("fSrvSerial").value = d.srvSerial;
 }
 
 function clearDraft() {
@@ -792,6 +919,82 @@ function clearDraft() {
   document.getElementById("fDate").valueAsDate = new Date();
   onProjectorSelect();
   showToast("Draft cleared");
+}
+
+function newLogId(suffix) {
+  return API_URL ? `TMP-${Date.now()}${suffix}` : `MNT-2026-${String(state.logs.length + 1).padStart(4, "0")}`;
+}
+
+function applySerialEdits(s) {
+  const newPrjSerial = document.getElementById("fPrjSerial").value.trim();
+  const newSrvSerial = document.getElementById("fSrvSerial").value.trim();
+  const fields = {};
+  if (newPrjSerial && newPrjSerial !== s.prjSerial) { s.prjSerial = newPrjSerial; fields.prjSerial = newPrjSerial; }
+  if (newSrvSerial && newSrvSerial !== s.srvSerial) { s.srvSerial = newSrvSerial; fields.srvSerial = newSrvSerial; }
+  return fields;
+}
+
+function submitSwap(a, hoursInput, checked) {
+  const group = document.getElementById("fSwapGroup").value;
+  const b = state.screens.find(x => x.prjId === document.getElementById("fSwapTarget").value);
+  if (!b || b.prjId === a.prjId) { alert("Select the hall you swapped with."); return; }
+  if (group === "lamp" && a.lightType !== b.lightType &&
+      !confirm(`Light source types differ (${a.lightType} vs ${b.lightType}). Exchange runtime hours anyway?`)) return;
+  const ok = confirm(`${SWAP_LABEL[group]} exchange\n\n${a.hallId} receives: ${describeUnit(b, group)}\n${b.hallId} receives: ${describeUnit(a, group)}\n\nThis updates the registry for both halls. Continue?`);
+  if (!ok) return;
+
+  const date = document.getElementById("fDate").value;
+  const tech = document.getElementById("fTech").value;
+  const cost = Number(document.getElementById("fCost").value || 0);
+  const userNotes = document.getElementById("fNotes").value.trim();
+  const status = document.getElementById("fStatus").value;
+
+  a.runtimeHrs = hoursInput;                       // reading taken before the exchange
+  const serialFields = applySerialEdits(a);        // serial corrections apply before the exchange
+  const A0 = Object.assign({}, a), B0 = Object.assign({}, b);
+
+  SWAP_FIELDS[group].forEach(f => { const t = a[f]; a[f] = b[f]; b[f] = t; });
+  a.status = status;
+
+  const summary = group === "lamp"
+    ? `Lamp / light source swapped (runtime hours exchanged): ${A0.hallId} ${A0.runtimeHrs} h <-> ${B0.hallId} ${B0.runtimeHrs} h`
+    : `${SWAP_LABEL[group]} swapped: ${A0.hallId} (${describeUnit(A0, group)}) <-> ${B0.hallId} (${describeUnit(B0, group)})`;
+  const notes = summary + (userNotes ? ` | ${userNotes}` : "");
+
+  const mkLog = (x, before, suffix, c, fl, temp) => ({
+    id: newLogId(suffix), date, prjId: x.prjId, hallId: x.hallId, model: `${x.prjMake} ${x.prjModel}`,
+    cat: "Parts Swapping", hours: Number(before.runtimeHrs), fl, temp, cost: c, tech, notes, checklist: checked
+  });
+  const logA = mkLog(a, A0, "-A", cost, document.getElementById("fBrightness").value || "-", document.getElementById("fTemp").value || "-");
+  state.logs.unshift(logA);
+  const logB = mkLog(b, B0, "-B", 0, "-", "-");
+  if (!API_URL) logB.id = `MNT-2026-${String(state.logs.length + 1).padStart(4, "0")}`;
+  state.logs.unshift(logB);
+
+  if (group === "projector" || group === "server") {
+    const kind = SWAP_LABEL[group];
+    const d = `${group === "projector" ? A0.prjMake + " " + A0.prjModel + " S/N " + A0.prjSerial : A0.srvMake + " " + A0.srvModel + " S/N " + A0.srvSerial}`;
+    const e2 = `${group === "projector" ? B0.prjMake + " " + B0.prjModel + " S/N " + B0.prjSerial : B0.srvMake + " " + B0.srvModel + " S/N " + B0.srvSerial}`;
+    TRANSFERS.push({ id: `TRF-${String(TRANSFERS.length + 1).padStart(3, "0")}`, asset: `${kind} ${d}`, from: A0.hallId, to: B0.hallId, notes: `Parts swap ${date} | ${tech}` });
+    TRANSFERS.push({ id: `TRF-${String(TRANSFERS.length + 1).padStart(3, "0")}`, asset: `${kind} ${e2}`, from: B0.hallId, to: A0.hallId, notes: `Parts swap ${date} | ${tech}` });
+  }
+
+  saveState();
+  if (Object.keys(serialFields).length) pushOp("updateScreen", { prjId: A0.prjId, fields: serialFields });
+  pushOp("swap", { group, a: A0.prjId, b: B0.prjId, hoursA: hoursInput, statusA: status, date, tech, logs: [logA, logB] }, [logA.id, logB.id]);
+
+  localStorage.removeItem("10star_cmms_draft");
+  refreshProjectorOptions();
+  renderAll();
+  initSwapFormReset();
+  switchTab("registry");
+  showToast(group === "other" ? "Saved" : `Swap saved. Registry updated for ${A0.hallId} and ${B0.hallId}.`);
+}
+
+function initSwapFormReset() {
+  document.getElementById("mntForm").reset();
+  document.getElementById("fDate").valueAsDate = new Date();
+  onProjectorSelect();
 }
 
 function submitMaintenance(e) {
@@ -808,8 +1011,17 @@ function submitMaintenance(e) {
     if (!confirm(`Entered hours (${hoursInput}) are lower than current logged hours (${s.runtimeHrs}). Continue anyway?`)) return;
   }
 
+  let noteText = document.getElementById("fNotes").value;
+  if (cat === "Parts Swapping") {
+    const group = document.getElementById("fSwapGroup").value;
+    if (group !== "other") { submitSwap(s, hoursInput, checked); return; }
+    const part = document.getElementById("fSwapPart").value.trim();
+    if (!part) { alert("Enter the part that was swapped."); return; }
+    noteText = `Part swapped: ${part}` + (noteText.trim() ? ` | ${noteText.trim()}` : "");
+  }
+
   const newLog = {
-    id: API_URL ? `TMP-${Date.now()}` : `MNT-2026-${String(state.logs.length + 1).padStart(4, "0")}`,
+    id: newLogId(""),
     date: document.getElementById("fDate").value,
     prjId: s.prjId,
     hallId: s.hallId,
@@ -820,7 +1032,7 @@ function submitMaintenance(e) {
     temp: document.getElementById("fTemp").value || "-",
     cost: Number(document.getElementById("fCost").value || 0),
     tech: document.getElementById("fTech").value,
-    notes: document.getElementById("fNotes").value || "-",
+    notes: noteText || "-",
     checklist: checked
   };
 
@@ -829,8 +1041,12 @@ function submitMaintenance(e) {
   s.status = document.getElementById("fStatus").value;
   if (fw) s.prjFw = fw;
 
+  // Serial numbers: update only when a new, non-empty value was entered
+  const serialFields = applySerialEdits(s);
+
   saveState();
   pushOp("addLog", { log: newLog, prjId: s.prjId, runtimeHrs: s.runtimeHrs, status: s.status, prjFw: s.prjFw }, newLog.id);
+  if (Object.keys(serialFields).length) pushOp("updateScreen", { prjId: s.prjId, fields: serialFields });
   localStorage.removeItem("10star_cmms_draft");
   renderAll();
   switchTab("logs");
@@ -843,7 +1059,7 @@ function renderLogs() {
       <td><strong>${l.id}</strong></td>
       <td>${l.date}</td>
       <td><strong>${l.hallId}</strong><br><span style="font-size:11px;color:var(--muted);">${l.model}</span></td>
-      <td><span class="badge ${l.cat==='Lamp Replacement'?'badge-info':'badge-ok'}">${l.cat}</span></td>
+      <td><span class="badge ${l.cat==='Lamp Replacement'?'badge-info':l.cat==='Parts Swapping'?'badge-warn':'badge-ok'}">${l.cat}</span></td>
       <td>${l.hours.toLocaleString()} h</td>
       <td>${l.fl} fL / ${l.temp} °C</td>
       <td style="max-width:340px;">
@@ -871,21 +1087,21 @@ function renderKdmPreview() {
     <tr>
       <td>Screen ${s.screenNum}</td>
       <td>${s.srvMake} ${s.srvModel}</td>
-      <td><strong>${s.srvSerial}</strong></td>
-      <td>${s.srvFw}</td>
+      <td><strong>${esc(s.srvSerial)}</strong></td>
+      <td>${esc(s.srvFw)}</td>
       <td>${s.prjMake} ${s.prjModel}</td>
-      <td>${s.prjSerial}</td>
+      <td>${esc(s.prjSerial)}</td>
       <td>7.1 • ${s.seats} Seats • ${s.ratio} • HFR: Yes</td>
     </tr>
   `).join("");
 
   document.getElementById("transferBody").innerHTML = TRANSFERS.map(t => `
     <tr>
-      <td><strong>${t.id}</strong></td>
-      <td>${t.asset}</td>
-      <td><span class="badge badge-warn">${t.from}</span></td>
-      <td><strong>${t.to}</strong></td>
-      <td>${t.notes}</td>
+      <td><strong>${esc(t.id)}</strong></td>
+      <td>${esc(t.asset)}</td>
+      <td><span class="badge badge-warn">${esc(t.from)}</span></td>
+      <td><strong>${esc(t.to)}</strong></td>
+      <td>${esc(t.notes)}</td>
     </tr>
   `).join("");
 }
@@ -974,6 +1190,9 @@ function showToast(msg) {
 }
 
 function renderAll() {
+  refreshProjectorOptions();
+  const rt = document.querySelector('[data-tab="registry"]');
+  if (rt) rt.textContent = `2. Projector & IMB Registry (${state.screens.length})`;
   renderDashboard();
   renderRegistry();
   renderLogs();

@@ -24,7 +24,7 @@ Phone / PC  ->  index.html (GitHub Pages)  ->  Apps Script Web App  ->  Google S
 | File | Purpose |
 |------|---------|
 | `index.html` | The portal (upload this to GitHub). Renamed from `CMMS_GitHubPages.html`. |
-| `Code_GitHubPages_API.gs` | Apps Script code that connects the page to the sheet. Paste into Apps Script. |
+| `Code_GitHubPages_API.gs` | Apps Script code that connects the page to the sheet. Paste into Apps Script, then deploy a new version. |
 | `10Star_CMMS_Database.xlsx` | Starting data. Import into Google Sheets. Keep it off GitHub. |
 
 ## Setup
@@ -64,6 +64,7 @@ This is needed once per phone or PC. The browser remembers it afterwards.
 | 1. Fleet Overview | Branch cards, lamp alerts (85%+ of rated life), missing serial numbers |
 | 2. Projector & IMB Registry | Searchable list of every screen, with Log PM and Edit S/N buttons |
 | 3. Log Booth Maintenance | Form for service records. A *Lamp Replacement* resets runtime hours to 0 |
+| 3b. Parts Swapping (category in the form) | Exchange a projector, media server or lamp hours between two halls. The registry updates for both halls automatically |
 | 4. Service History | All submitted records, with CSV download |
 | 5. Studio KDM Export & Transfers | Download a branch KDM sheet, update the KDM email, view asset transfers |
 
@@ -71,7 +72,8 @@ This is needed once per phone or PC. The browser remembers it afterwards.
 
 - **Update delay:** a change from one branch can take up to 60 seconds to show on another. Press **Sync Now** to refresh immediately.
 - **Same item, same moment:** if two people edit the same projector at nearly the same time, the later edit wins. Log rows are always kept.
-- **Transfers** are read-only in the portal. Edit them in the `Transfers` tab of the sheet.
+- **Parts Swapping** moves the equipment details between the two halls in the `Screens` tab, adds a log row for each hall, and adds two rows to the `Transfers` tab (projector and server swaps). Each hall keeps its own seats, branch and notes.
+- **Transfers** can also be edited by hand in the `Transfers` tab of the sheet.
 - **Runtime hours and lamp ratings** came from the original portal file, not from the May 2026 server details Excel.
 - **Backups:** make a copy of the Google Sheet now and then. Use **File > Version history** to undo mistakes.
 
