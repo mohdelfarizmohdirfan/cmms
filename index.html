@@ -116,6 +116,17 @@
       display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;
     }
     .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .down-banner {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.55); color: #fecaca;
+      border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;
+      display: none; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      animation: downPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes downPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.0); } 50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.18); } }
+    .tab-alert { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; }
+    tr.row-down td { background: rgba(239,68,68,0.07); }
+    tr.row-down td:first-child { box-shadow: inset 3px 0 0 #ef4444; }
+    tr.row-attn td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
     .alert-banner {
       background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4);
       border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 13px;
@@ -161,6 +172,7 @@
 <main>
   <!-- TAB 1: DASHBOARD -->
   <section id="view-dashboard" class="view active">
+    <div id="downBanner" class="down-banner"></div>
     <div id="auditBanner" class="alert-banner"></div>
     <div class="kpi-grid" id="kpiGrid"></div>
 
@@ -174,7 +186,7 @@
 
     <div class="card">
       <div class="section-title">
-        <span>Priority Watchlist: Lamp Lifespan (>=85%) & Missing Audit Data</span>
+        <span>Priority Watchlist: Down Screens, Lamp Lifespan (>=85%) & Missing Audit Data</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -210,6 +222,7 @@
       </select>
       <select id="statusFilter" onchange="renderRegistry()">
         <option value="ALL">All Statuses</option>
+        <option value="DOWN">Down / Needs Attention</option>
         <option value="ALERT">85%+ Lamp Alert Only</option>
         <option value="AUDIT">Missing Serial / Audit Gap</option>
       </select>
@@ -798,11 +811,61 @@ function initDropdowns() {
   restoreDraft();
 }
 
+const isDown = s => /^down/i.test(String(s.status || ""));
+const isOff = s => String(s.status || "Active") !== "Active";
+
+function showDownScreens() {
+  switchTab("registry");
+  document.getElementById("searchInput").value = "";
+  document.getElementById("branchFilter").value = "ALL";
+  document.getElementById("lightFilter").value = "ALL";
+  document.getElementById("statusFilter").value = "DOWN";
+  renderRegistry();
+}
+
+function markScreenActive(prjId) {
+  const x = state.screens.find(y => y.prjId === prjId);
+  if (!x) return;
+  if (!confirm(`Mark ${x.hallId} as Active again? Do this only when the screen is working and ready for shows.`)) return;
+  x.status = "Active";
+  saveState();
+  pushOp("editScreen", { prjId: x.prjId, fields: { status: "Active" } });
+  renderAll();
+  showToast(`${x.hallId} is Active again`);
+}
+
+function updateAlertIndicators(down) {
+  const tab = document.querySelector('[data-tab="dashboard"]');
+  if (tab) tab.innerHTML = "1. Fleet Overview" + (down ? `<span class="tab-alert">${down} Down</span>` : "");
+  const base = "10Star Cinemas | Projector & Booth CMMS";
+  document.title = down ? `(${down} DOWN) ${base}` : base;
+}
+
 function renderDashboard() {
   const totalSeats = state.screens.reduce((a, s) => a + s.seats, 0);
   const lampAlerts = state.screens.filter(s => s.runtimeHrs >= s.ratedHrs * 0.85);
   const missingSerials = state.screens.filter(s => s.prjSerial === "MISSING");
   const missingKdm = state.branches.filter(b => !b.kdmEmail);
+
+  const downScreens = state.screens.filter(isDown);
+  const attnScreens = state.screens.filter(s => isOff(s) && !isDown(s));
+  const activeScreens = state.screens.filter(s => !isOff(s));
+  const downBanner = document.getElementById("downBanner");
+  if (downScreens.length || attnScreens.length) {
+    const names = a => a.map(s => `<strong>${esc(s.hallId)}</strong>`).join(", ");
+    downBanner.style.display = "flex";
+    downBanner.innerHTML = `
+      <div>
+        ${downScreens.length ? `<strong>⚠ ${downScreens.length} screen${downScreens.length > 1 ? "s are" : " is"} DOWN:</strong> ${names(downScreens)}` : ""}
+        ${downScreens.length && attnScreens.length ? "<br>" : ""}
+        ${attnScreens.length ? `<span style="color:#fde68a;">${attnScreens.length} need${attnScreens.length > 1 ? "" : "s"} attention: ${names(attnScreens)}</span>` : ""}
+      </div>
+      <button class="btn-secondary btn-sm" onclick="showDownScreens()">View in Registry</button>`;
+  } else {
+    downBanner.style.display = "none";
+    downBanner.innerHTML = "";
+  }
+  updateAlertIndicators(downScreens.length);
 
   const banner = document.getElementById("auditBanner");
   if (!state.screens.length) {
@@ -825,8 +888,13 @@ function renderDashboard() {
   document.getElementById("kpiGrid").innerHTML = `
     <div class="card">
       <div class="kpi-label">Active Cinema Fleet</div>
-      <div class="kpi-val">${state.screens.length} Screens</div>
+      <div class="kpi-val">${activeScreens.length} <span style="font-size:15px;font-weight:600;color:var(--muted);">of ${state.screens.length} Screens</span></div>
       <div class="kpi-sub">${state.branches.length} Branches • ${totalSeats.toLocaleString()} Total Seats</div>
+    </div>
+    <div class="card" style="${downScreens.length ? "border-color:rgba(239,68,68,0.6);background:rgba(239,68,68,0.08);" : ""}">
+      <div class="kpi-label">Screens Down</div>
+      <div class="kpi-val" style="color:${downScreens.length ? "#f87171" : "var(--green)"};">${downScreens.length} ${downScreens.length === 1 ? "Screen" : "Screens"}</div>
+      <div class="kpi-sub">${attnScreens.length ? attnScreens.length + " more need attention" : (downScreens.length ? "Not available for shows" : "All screens operational")}</div>
     </div>
     <div class="card">
       <div class="kpi-label">Light Source Mix</div>
@@ -849,7 +917,8 @@ function renderDashboard() {
   bg.innerHTML = state.branches.map(b => {
     const halls = state.screens.filter(s => s.branch === b.code);
     const seats = halls.reduce((a, s) => a + s.seats, 0);
-    const alerts = halls.filter(s => s.runtimeHrs >= s.ratedHrs * 0.85 || s.prjSerial === "MISSING").length;
+    const alerts = halls.filter(s => s.runtimeHrs >= s.ratedHrs * 0.85 || s.prjSerial === "MISSING" || isOff(s)).length;
+    const downN = halls.filter(isDown).length;
     const models = [...new Set(halls.map(h => h.prjModel))].join(", ");
     return `
       <div class="branch-card" onclick="openBranchInRegistry('${b.code}')" style="cursor:pointer;">
@@ -858,7 +927,7 @@ function renderDashboard() {
             <span class="branch-code">${b.code}</span>
             <div style="font-weight:600;font-size:14px;">${b.name}</div>
           </div>
-          <span class="badge ${alerts ? 'badge-warn' : 'badge-ok'}">${alerts ? alerts + ' Action(s)' : 'Healthy'}</span>
+          <span class="badge ${downN ? 'badge-danger' : alerts ? 'badge-warn' : 'badge-ok'}">${downN ? downN + ' Down' : alerts ? alerts + ' Action(s)' : 'Healthy'}</span>
         </div>
         <div style="font-size:12px;color:var(--muted);">${b.city}, ${b.state} • ${halls.length} Screens • ${seats} Seats</div>
         <div style="font-size:12px;">Projectors: <strong>${models}</strong></div>
@@ -869,26 +938,34 @@ function renderDashboard() {
     `;
   }).join("");
 
-  const watchItems = state.screens.filter(s => s.runtimeHrs >= s.ratedHrs * 0.85 || s.prjSerial === "MISSING" || s.status !== "Active");
+  const rank = x => isDown(x) ? 0 : isOff(x) ? 1 : x.prjSerial === "MISSING" ? 2 : 3;
+  const watchItems = state.screens
+    .filter(x => x.runtimeHrs >= x.ratedHrs * 0.85 || x.prjSerial === "MISSING" || isOff(x))
+    .sort((x, y) => rank(x) - rank(y));
   const wb = document.getElementById("watchlistBody");
-  wb.innerHTML = watchItems.length ? watchItems.map(s => {
-    const pct = Math.round((s.runtimeHrs / s.ratedHrs) * 100);
-    const issue = s.prjSerial === "MISSING"
-      ? `<span class="badge badge-warn">Missing Chassis Serial</span>`
-      : `<span class="badge badge-danger">${pct}% Bulb Lifespan Reached</span>`;
+  wb.innerHTML = watchItems.length ? watchItems.map(x => {
+    const pct = Math.round((x.runtimeHrs / x.ratedHrs) * 100);
+    const issues = [];
+    if (isDown(x)) issues.push(`<span class="badge badge-danger">SCREEN DOWN — ${esc(x.status)}</span>`);
+    else if (isOff(x)) issues.push(`<span class="badge badge-warn">${esc(x.status)}</span>`);
+    if (x.prjSerial === "MISSING") issues.push(`<span class="badge badge-warn">Missing Chassis Serial</span>`);
+    if (x.runtimeHrs >= x.ratedHrs * 0.85) issues.push(`<span class="badge badge-danger">${pct}% Bulb Lifespan Reached</span>`);
+    const p = esc(x.prjId);
+    const action = isOff(x)
+      ? `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">Log Service</button>
+         <button class="btn-secondary btn-sm" onclick="markScreenActive(this.dataset.p)" data-p="${p}">Mark Active</button>`
+      : x.prjSerial === "MISSING"
+        ? `<button class="btn-secondary btn-sm" onclick="promptSerial(this.dataset.p)" data-p="${p}">Enter Serial</button>`
+        : `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">Log Lamp Swap</button>`;
     return `
-      <tr>
-        <td><strong>${s.prjId}</strong></td>
-        <td>${s.hallId}</td>
-        <td>${s.prjMake} ${s.prjModel}<br><span style="font-size:11px;color:var(--muted);">S/N: ${esc(s.prjSerial)}</span></td>
-        <td>${s.lightType}</td>
-        <td>${s.runtimeHrs.toLocaleString()} / ${s.ratedHrs.toLocaleString()} h</td>
-        <td>${issue}</td>
-        <td>
-          ${s.prjSerial === "MISSING"
-            ? `<button class="btn-secondary btn-sm" onclick="promptSerial('${s.prjId}')">Enter Serial</button>`
-            : `<button class="btn-primary btn-sm" onclick="quickLog('${s.prjId}')">Log Lamp Swap</button>`}
-        </td>
+      <tr class="${isDown(x) ? "row-down" : isOff(x) ? "row-attn" : ""}">
+        <td><strong>${esc(x.prjId)}</strong></td>
+        <td>${esc(x.hallId)}</td>
+        <td>${esc(x.prjMake)} ${esc(x.prjModel)}<br><span style="font-size:11px;color:var(--muted);">S/N: ${esc(x.prjSerial)}</span></td>
+        <td>${esc(x.lightType)}</td>
+        <td>${x.runtimeHrs.toLocaleString()} / ${x.ratedHrs.toLocaleString()} h</td>
+        <td><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">${issues.join("")}</div></td>
+        <td><div style="display:flex;gap:6px;flex-wrap:wrap;">${action}</div></td>
       </tr>
     `;
   }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">All screens are healthy with zero pending alerts!</td></tr>`;
@@ -903,6 +980,7 @@ function renderRegistry() {
   const filtered = state.screens.filter(s => {
     if (bf !== "ALL" && s.branch !== bf) return false;
     if (lf !== "ALL" && s.lightType !== lf) return false;
+    if (sf === "DOWN" && !isOff(s)) return false;
     if (sf === "ALERT" && s.runtimeHrs < s.ratedHrs * 0.85) return false;
     if (sf === "AUDIT" && s.prjSerial !== "MISSING") return false;
     if (q) {
@@ -916,11 +994,11 @@ function renderRegistry() {
     const pct = Math.min(100, Math.round((s.runtimeHrs / s.ratedHrs) * 100));
     const barColor = pct >= 95 ? "var(--red)" : pct >= 85 ? "var(--amber)" : "var(--green)";
     const statusBadge = s.status !== "Active"
-      ? `<span class="badge badge-danger">${s.status}</span>`
+      ? `<span class="badge ${isDown(s) ? "badge-danger" : "badge-warn"}">${esc(s.status)}</span>`
       : pct >= 85 ? `<span class="badge badge-warn">85%+ Lamp Alert</span>` : `<span class="badge badge-ok">Active</span>`;
 
     return `
-      <tr>
+      <tr class="${isDown(s) ? "row-down" : isOff(s) ? "row-attn" : ""}">
         <td><strong>${s.prjId}</strong></td>
         <td><strong>${s.hallId}</strong></td>
         <td>
