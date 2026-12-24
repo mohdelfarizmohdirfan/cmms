@@ -7,139 +7,200 @@
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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" />
   <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAP3UlEQVR42uVbe5BU5ZX/ne9+9/ZrXjzGgIxRV9EsRgXBF2pmhuWpIpDYk8gMZg0uiatxLStBykA6HWPtikVtaZW6Jmr5AN2aXhXxgQrYPZh1Sx0EiTyCEpTn8gjMo1/33u/7zv7R0wgDM4w4A4btqlvV1XWr7z2/+zvnd14X+AZ8OBYTAGj1y9OHr31ter8TeW3xTQAgccF6AsAMukf7dDEAMMdOyL3Jk/70GUSU0M1LZoUdkZ/mabMWQCqVSgkA5tRnQCIqAEBy9nsD+4UCArgaAGpqasz/CxdIVe4hACCiG31lwMDlnzTO7E8UN8ygUxoABqi2tkltfS8aYuaJrWkXkZA9wHfyVx7KjlOXAY0FA1v2BK8Kh+whSrHn2BYEifGHsuOUBaBooCGe5tgWgwDX0zDAmFgsJmpqmvSpDADV1japN96YGABwbS6vCMwy7yqWFv395As3nUcE7sgRTj0AGjvoP0QPuCwUlGe5vjJEJMDQJWHHErZVCwCpmtSpCUBlB/3ZiGkBR4KYCrJHADNDgMYDwN69p3Gf0vBkKkAqGbMqWjevDwXl0LynDIEEM9ixBXme3puGc87VU59qLyRL4FOGAY2NUYsA7te6eWQwIIfmXc0EEoV8AOT52oRDdmUJeZcCQKIP5VCcTPqToCmhoAQB+nBaknEcCwyMK5w/jE4pAGpqmjRzTGjDN7ieBoNFJ8ckz9cgYGzh/Lg+ZQBgjgki8JrFn14UsK1hubxiIup8HyLvapCgi1a//OOziMCxPpLDEw5AR5UHIjElEraJwEd7umQM67KI47Aw1QUWpE4NAAr0BzHoBs/XABF1IU8MAMQ8AQBq+kgO6cTTP24+Wlw/zLGttVqz6Poe2Di2JfKe2V5RJoaeXftMngEqAvM3yYBUCh30p8klYccCo5vgRsLztQk6VtX+djMCABKNvS+HJxoA05EFTfWVBugYDGSYUFDCMn0nh/JENj4pHjerXmk4V1o0MpdXDMDq3kGJlDIAYSyA3x4E8G+RAcWiRgpxXWkkYLOB7kG/UORcBQJGNr9YPzgej5velsOuGRBttLBnXa9R7tFHIYAUsZ4xreOpHvO/iUDasC4tccIHWr2rAfxXTQ1EPH5cgZBPmgpQx9V508TKtRtP20bEjmGAenJ9hiotCUjtZZ8aOun5mRYBmo9P6vjYDGACCMHx91WxCd1GZEpZ63YQLDAdN1i2bUQ6LU2scfv5t1zREjiQBluiZ+ArJmmZHJ5aVfkjXDV/RDCsoHTPvUBaRmd02CI/vxLvzrkLMRaIk+kCAGKAKe/+ZldAmpUgelhEKofCz4LZ4MiMtYfcIwYFLFQNIGilQCR7JOfaEEoDGs3bQliQPD0cCMsRhiSoh6FbCkY6LfDdsxl3XPrFvtveBW5cX0eJ7mMAMZqgXOBNAOcFx82fDdA8QJSwyeULkbvnbCAC8oowpMzDJYMOUM63LCLukcNKwcj5AvPePAN5nzjkuGw09eiaghjptMSVf9ei/zB9p1ViZbMMIBoFEomeqEDHvC6/bPZ87bnXMOuVZEeCIGGDmTrAO+YhiKX2hbzizIzsH1aWr6lH3DeGUBbUeDA1GOt3hBEOaDJMAoRuDyEgAIhMToqbLtsnnrhpiygLGpH2pPhqMhiPGwCM6pj0m+aucZfPrmGV+wVgZWCHLDBrgLkHUgYIRs25bT0O3coQKkIKr22owMIPByIcUtDm2LBZguFrgqcE7p2wA/dP2galAU9b2LQvcJx5QFNcFdjAyC+/Z4Ex7mXQ/jJywhbIogIQXVPR0wKDyj2MHJJBzhcQonsYDAMh22B7i4P73hoCW3KPxEoKRsa1UOIYPBbdgllX7EZLXkJahK17fdz90hAUukvHkwjF4wYgRnVMeu/8an1++S/HG+3eAaJW6oYNghjKF7j82xl8q9SHp3oW+m3BiL1dhd1tDhxpYLgHwS4ncV5lHosaPsPYoa3Yn7MhwNi9N429+/MQojcywYNsiAl32exH2PNHsfZfI7t7NtSc09Zj6vcLaTz5QSWSG8sROQb1Dwa7jMSY81qxqOEznDMgj1bXhtEa23en0Z7xYFnUi7VAITYA1THpNt37GYDJgbEP3Eok/pXs8ED2sxoEQSBylUBlmYdRZxyb/kXJW7U9goeaBiEY1DDdGC+o4C45V+Ino/fgnjE74RtCTknkci727s9CG4YjCB537UTHn1c3xRUQE4jFhLv8nieg8qNYey+SHbJAkgSMVr7AqDMyOL3Mh9sN/RmAtAqSN3dpFVwlIIi7DJqWYHiKYDThvuu2Ye647ZxXQikjuKU1q3btzbAxUILIMKCZ2fj66Nr7NavBuEG8wIZ8ct4XAG4MjpnfwEI8CCc8CHmPa85po2PpvjGEirDC3KVV2LAzjEi4a+pLwUjnLVSW+FgwZSuuObsNGR2gkrAlP9/RCmaWQcdCMCBl3tNwpOXYQqIy7Dpb+6waLLIhGrXy78xeaLn5S3xXPd+vHHT5mWmT8wtPtDvJe3V9BRY2d5I8hj70ILBOp6UeNjirX5ixWV91VrvK6IDxfbVx0+f7F7S057ekc/4CzzeftqXdR3xPf5TJ6YXws2/dPXrj5+hIhPqoHxA3SHSwYeXcXYZRf+/v7txYNcD6bSarNdGRtX9R8ra1OLjv7U6Sx2wgA5YlBIgKAU9pwg+vPID7r92GkM3IuCFk2rO8Y3d6v9b8tm2La7Xit4TAWG04KQXOBVOzr83QMtt4AFC57vCRe59Ug48/Psv+6U8fV5vfmv6QsCM/b2t3FehIsA0DEcdgVuJspDYdGvVZkR2RpNIvZncF/x0tjgJZjLDhrY+8B5Chv+wLcMTOV2ze2hpxbOkIoohhzjBxRABZMIUYcAksA6EAe76/derPlqzsPGajvpj5EcDvNUZDQSe4ORSwBnu+MsDhlZQyhAERhcfeOw0PvD3kEL9nn+yILXX2lfZlc6a2vxsdR3ZodDrnacMk9qQl2JApL7OFn/GfPH/yszu+WS2xxqhAXUJHgs7oUFAOzuZ803nw8WWV11nyCsZbOvtm+7I5Uz96uf7W3W7oD7YWYAQAAfQvB4xmVJQH8Hm7OxzAD954aKKTHlyqjnY7lev20N4LThNDHWfc8NXnLqWijPcVAMWtD2YxzbEtzuWUOTTYFiUv6wvMW1oFTwkEAwZGsyInYlsmuyK9bM6kNa803FYSCTyay3s6o405rCNO4PaMC2mJSWteaThr+JSFW4o9x6Pd06Y36suyHo2lePz1zi4g+mLr45PGqMOMa3OuIqbD536m4+k/mByMDTvDCAV00XgpdPbd9Ntzxq5Z0nBnaUnw0Vze11obASIbBAmiwgGyjWEqiThBEP3sWIsUbWmPAPL6vCla3PpQweBloaB1ttcx8z+iyltfgUXNAxEOaWgDRU5YQuXfyyyb871PltTfXVYSfCiTdbXWLKiLyRGDrEzOZ2K+pbkxWl5TW5g4ndSu8MGxN3hqMCAB/rL1VJS8rS2Bg5LHYEUyLEm7zUOJxq9/vf6+SEloQTrt+sZAUDetAyKQ7xtTXhasFEGnngBOpaqP2ma3bI+IWPY5ADW1TTqZrJbaYHLeVehMfykYv3lrCPYUqjzFVkiy9tZUmP0TP1n+y0zGE6Wm4O4296DXADC5nmbBdHsyWS272ipraanIM2HX0TZNRG9vfQxsrxoRDFjnHbr1oQyhX1jjyfcrkfpzBSIhpbQISmh/nZVJT9i54t/+es2vY/LSac/d1Zb2GmwpcuGAFMysjjE3EXlXmZKIM6yitWoCEZg5egQLam95Jo8WPNanDCjSX4OmhoP2wa0PbQhlAY0Pt0bw0MrBCAZ8bQrGbyKkx2f+J74H0ajVFI+rZLJajpi6cFEu61cb5r+UlQQkm+5BOJg7Et1V+GXYUZkz/OaFmaPtGYleHXvHYgKMycWtj6LkZbxCY9PzWVtOwGLtb4F2x+eWx3ci2mghkdAAUFvbpJLJannJDxZ92HLAHZ3N+yv6VQQlGIq5y8GGlc76JmBbY1a/PH04UZwbG49kQVcVsejNrY/VozZfKKX4bt4tbH0UJW9+6nRs3BHU4YhtKaW3sXbH5ZPzvigYX3eY39bWNqnGxqh15fT/3B1/OjehLe09UlbqSCqsz5luhqiCQXcC4Gg3+wZ9AkBx60MYuqEk7BCY9cEqb10/PP9hfx0ptSylzC720+Pd5LzNRzO++KmrS+hYLCYaGxvNhdc/e0db2rs94FjGcSzBR+k6cYEFLKVVt2rxj06nukSPZ4iit+hfGCjwFM/XMCD6UvIGaycgLWPMXu3lJnhN8Y2ojsmujP+y8RQ3IEIyWS0vvuG5RzM5fwIBu0vCjtU5LhCBjDa6rMSJWMK+FQD3dKVG9MrYm8CrXprxHVuK4cWxtxSM2JuDzd5MxLItc0Bpd6K/8td/QnVMFvoHPZrpcSEuxOTIaYtWtLbrKz1ff1BRHpTMrPjwk0Uu7zMY/9S8ZFa4uIrT5wCkagr/ISyeXBJ2LKWh+4U1nnh/oGn6tFJEgqrNeP4k/525H30V4w+PC3GVjFXLK+oWbmlJZ2syGW9RRVlQEmAMF/MFEq5nTHmpUyUpeyNR14lR7wLQsbRAoCl5z6A0ZOjDrWHz8LtVIhjUWVLZ63Ope98/XuMPghBvUswxMboukbvg+mcb2tPer0JBKWxpEXes2hABvjLMGv/CDEqljv3aDfXG1kfzSzef49i8gQi21mx+uPA79Om+sFtqtV/fujy24usa3/klKySiguoSevXi+mmBgP20tKgsm/MVEUlmNuGQLTJZPWbE1GeT3Bi1qC6h+4QBB7c+pLkuEg7YZY7yHkhV0Z//N6L6B9u/39vGdzxlprqETiZjcsTURS9n897VSpkN5aUBycyKQEZaAiBzFwAk+tIFajoo5imaVmJ7vHjdAPHCR98yFU4mum9pbGlvG39EXEhWy1HTnv/TXw/4V2Wy6rV+5YXF4/aMZwK2mPTx4vrz6+oSpk/eQSzq7LJnZnx7w+vTc02NP+HK6+azdfX8KAHAyFk2cGI2z4vf17568/zNK2by2iUz/M0rZpqPlzQ8DADJZLXsdQbU1KQEM2hgOSb0KwsG7116JvZulw38x9kJHjnLxqrf+ycCgLq6hGZmYo6JiyY/Ozuddm+RttDGGGLG9OYlNw2s7aZX8DUAqDFE4NNKve//xwdD8N/vl/6j9fHdi8wJNP6QqpCJ4pxMVsuLpyx8Op3XYzzfbDljUOkAaazpQM8k8SvTn3dXD3ru9//M/f/h/p8LACNPEO27+xTp3vxi/eBPl93yx7VLZuxvbIxahf3kXuqCF/3upadm3vHju38xrwOUk/4e8kGp7Li/WbNG2mtfm/HCmlcaZh76e6+wjpkp9rvbLymMm3rvj3v5lXwAwMev1l9TZEHn8/4PwbZYL0tTQrUAAAAASUVORK5CYII=" />
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#070D1B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273549;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --blue: #38bdf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #0A1222;
+      --surface: #101B30;
+      --surface-2: #16243F;
+      --surface-3: #1E3052;
+      --border: #243556;
+      --border-strong: #34496F;
+      --text: #EAF0FA;
+      --muted: #8FA0BD;
+      --accent: #D4B462;
+      --accent-hover: #E4CB82;
+      --accent-ink: #17120A;
+      --blue: #6FB0FF;
+      --green: #34D399;
+      --amber: #F59E42;
+      --red: #F26D6D;
+      --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font-body); font-size: 15px; background: var(--bg); color: var(--text); line-height: 1.5;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid #8DB8FF; outline-offset: 2px; }
+
+    /* Header with a film-strip rail underneath */
     header {
-      background: linear-gradient(90deg, #0b1120 0%, #1e293b 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+      background: linear-gradient(95deg, #070D1B 0%, #111F3A 100%);
+      padding: 14px 24px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      position: sticky; top: 0; z-index: 50;
+      position: sticky; top: 0; z-index: 50; margin-bottom: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-logo { background: #ffffff; border-radius: 10px; padding: 5px 10px; display: flex; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+    header::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px;
+      background-color: #0C1628; border-bottom: 1px solid var(--border);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Crect x='7' y='3' width='10' height='6' rx='1.6' fill='%23D4B462' fill-opacity='.5'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+    }
+    .brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .brand-logo { background: #ffffff; border-radius: 10px; padding: 5px 10px; display: flex; align-items: center; }
     .brand-logo img { height: 58px; width: auto; display: block; }
-    .site-footer { margin-top: auto; padding: 18px 20px; text-align: center; font-size: 12px; letter-spacing: 0.6px; color: var(--muted); border-top: 1px solid var(--border); background: #0b1120; }
-    @media (max-width: 600px) { .brand-logo img { height: 44px; } }
-    .brand-badge {
-      background: var(--accent); color: #0f172a; font-weight: 800; font-size: 14px;
-      padding: 6px 10px; border-radius: 6px; letter-spacing: 0.5px;
-    }
-    .brand h1 { font-size: 18px; font-weight: 700; }
-    .brand p { font-size: 12px; color: var(--muted); }
+    .brand h1 { font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1.05; letter-spacing: 0.2px; }
+    .brand p { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pill {
-      font-size: 12px; padding: 4px 10px; border-radius: 999px;
-      background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3);
+      display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--border-strong); color: var(--muted); background: rgba(255,255,255,0.03);
     }
-    button {
-      cursor: pointer; border: none; border-radius: 6px; padding: 8px 14px;
-      font-size: 13px; font-weight: 600; transition: 0.15s ease;
-    }
-    .btn-primary { background: var(--accent); color: #0f172a; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: #334155; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .pill[data-mode="ok"] { color: var(--green); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.08); }
+    .pill[data-mode="warn"] { color: var(--amber); border-color: rgba(245,158,66,0.45); background: rgba(245,158,66,0.08); }
+    .pill[data-mode="bad"] { color: var(--red); border-color: rgba(242,109,109,0.5); background: rgba(242,109,109,0.1); }
 
+    /* Buttons */
+    button {
+      cursor: pointer; border: 1px solid transparent; border-radius: 8px; padding: 7px 14px; min-height: 38px;
+      font-size: 14px; font-weight: 600; transition: background-color .15s ease, border-color .15s ease, transform .05s ease;
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-3); }
+    .btn-sm { padding: 4px 11px; min-height: 32px; font-size: 13px; }
+
+    /* Tabs */
     nav {
-      display: flex; gap: 8px; padding: 12px 24px; background: #131c31;
-      border-bottom: 1px solid var(--border); overflow-x: auto;
+      display: flex; gap: 2px; padding: 0 24px; border-bottom: 1px solid var(--border);
+      overflow-x: auto; scrollbar-width: none;
     }
+    nav::-webkit-scrollbar { display: none; }
     .tab-btn {
-      background: transparent; color: var(--muted); padding: 8px 16px; border-radius: 6px; white-space: nowrap;
+      background: transparent; color: var(--muted); padding: 12px 14px; border-radius: 0; white-space: nowrap;
+      border: none; border-bottom: 3px solid transparent; font-size: 15px; font-weight: 600; min-height: 46px;
     }
-    .tab-btn.active { background: var(--surface); color: var(--accent); border: 1px solid var(--border); }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
 
     main { max-width: 1400px; width: 100%; margin: 24px auto 32px; padding: 0 20px; flex: 1 0 auto; }
     .view { display: none; }
     .view.active { display: block; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
-    .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
-    .kpi-val { font-size: 28px; font-weight: 800; margin: 6px 0 2px; }
-    .kpi-sub { font-size: 12px; color: var(--muted); }
+    /* Cards and KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .kpi-label { font-size: 14px; font-weight: 500; color: var(--muted); }
+    .kpi-val { font-family: var(--font-display); font-size: 42px; font-weight: 600; line-height: 1.05; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 13px; color: var(--muted); }
+    .section-title {
+      font-family: var(--font-display); font-size: 23px; font-weight: 600; letter-spacing: 0.2px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    }
+    .section-title .hint { font-family: var(--font-body); font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
 
-    .branch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+    .branch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 14px; }
     .branch-card {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 14px;
-      display: flex; flex-direction: column; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 6px; cursor: pointer; transition: border-color .15s ease;
     }
     .branch-card:hover { border-color: var(--accent); }
-    .branch-top { display: flex; justify-content: space-between; align-items: flex-start; }
-    .branch-code { font-weight: 800; font-size: 15px; color: var(--accent); }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .badge-ok { background: rgba(34,197,94,0.15); color: #4ade80; }
-    .badge-warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
-    .badge-danger { background: rgba(239,68,68,0.18); color: #f87171; }
-    .badge-info { background: rgba(56,189,248,0.15); color: #38bdf8; }
+    .branch-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .branch-code { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--accent); letter-spacing: 0.5px; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .badge-ok { background: rgba(52,211,153,0.14); color: #5EE0B0; }
+    .badge-warn { background: rgba(245,158,66,0.16); color: #FDBA74; }
+    .badge-danger { background: rgba(242,109,109,0.17); color: #FCA5A5; }
+    .badge-info { background: rgba(111,176,255,0.15); color: #8EC3FF; }
 
+    /* Filters and form controls */
     .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
     input, select, textarea {
-      background: #0f172a; color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 8px 12px; font-size: 13px;
+      background: #0B1527; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 12px; font-size: 14px; min-height: 38px;
     }
-    input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
-
-    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
-    th { background: #131c31; color: var(--muted); font-weight: 600; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tr:hover td { background: rgba(255,255,255,0.02); }
-
-    .progress-bar { width: 110px; height: 7px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 4px; }
-    .progress-fill { height: 100%; border-radius: 999px; }
+    input::placeholder, textarea::placeholder { color: #5D6F90; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212,180,98,0.22); }
+    input[readonly] { background: #0D1830; color: var(--muted); }
+    input[type="checkbox"] { min-height: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+    select option, select optgroup { background: #0B1527; color: var(--text); }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
     .form-group { display: flex; flex-direction: column; gap: 6px; }
-    .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .checklist-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; margin-top: 6px; }
+    .form-group label { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .checklist-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; margin-top: 6px; }
     .check-item {
-      background: #0f172a; border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px;
-      display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;
+      background: #0B1527; border: 1px solid var(--border); padding: 9px 12px; border-radius: 8px;
+      display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer;
     }
-    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .check-item:hover { border-color: var(--border-strong); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; font-variant-numeric: tabular-nums; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 600; font-size: 13px; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(255,255,255,0.025); }
+    td.empty { text-align: center; color: var(--muted); padding: 28px 12px; }
+    .progress-bar { width: 120px; height: 6px; background: #0B1527; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .progress-fill { height: 100%; border-radius: 999px; }
+    tr.row-down td { background: rgba(242,109,109,0.07); }
+    tr.row-down td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+    tr.row-attn td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+
+    /* Banners */
     .down-banner {
-      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.55); color: #fecaca;
-      border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;
+      background: rgba(242,109,109,0.13); border: 1px solid rgba(242,109,109,0.55); color: #FECACA;
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 14px;
       display: none; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      animation: downPulse 2.4s ease-in-out infinite;
+      animation: downPulse 2.6s ease-in-out infinite;
     }
-    @keyframes downPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.0); } 50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.18); } }
-    .tab-alert { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; }
-    tr.row-down td { background: rgba(239,68,68,0.07); }
-    tr.row-down td:first-child { box-shadow: inset 3px 0 0 #ef4444; }
-    tr.row-attn td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+    @keyframes downPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(242,109,109,0); } 50% { box-shadow: 0 0 0 4px rgba(242,109,109,0.18); } }
     .alert-banner {
-      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4);
-      border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 13px;
+      background: rgba(245,158,66,0.11); border: 1px solid rgba(245,158,66,0.4);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px;
       display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.78); z-index: 60; display: none; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow: auto; }
-    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; width: min(900px, 100%); }
-    .fleet-sec { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; margin: 16px 0 8px; }
+    .tab-alert { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; }
+
+    /* Dialog, toast, footer */
+    .modal-bg { position: fixed; inset: 0; background: rgba(3,8,20,0.8); z-index: 60; display: none; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow: auto; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 22px; width: min(900px, 100%); animation: modalIn .16s ease-out; }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .fleet-sec { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--accent); letter-spacing: .3px; margin: 18px 0 8px; }
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #22c55e; color: #052e16;
-      padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px;
-      display: none; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); max-width: min(92vw, 560px); text-align: center;
+      background: var(--green); color: #04261A; padding: 10px 20px; border-radius: 10px; font-weight: 600; font-size: 14px;
+      display: none; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
     }
+    .toast.err { background: var(--red); color: #2B0707; }
+    .site-footer { margin-top: auto; padding: 18px 20px; text-align: center; font-size: 13px; letter-spacing: 0.5px; color: var(--muted); border-top: 1px solid var(--border); background: #070D1B; }
+
+    @media (max-width: 700px) {
+      header { position: relative; padding: 12px 16px; }
+      .brand { gap: 12px; }
+      .brand-logo img { height: 44px; }
+      .brand h1 { font-size: 23px; }
+      nav { padding: 0 8px; }
+      main { padding: 0 12px; margin-top: 16px; }
+      .kpi-val { font-size: 36px; }
+      .modal-bg { padding: 8px; }
+      .modal-card { padding: 16px; }
+    }
+    @media (pointer: coarse) { button { min-height: 44px; } .btn-sm { min-height: 38px; } input, select, textarea { min-height: 44px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
@@ -148,45 +209,46 @@
   <div class="brand">
     <div class="brand-logo"><img src="data:image/png;base64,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" alt="10Star Cinemas" /></div>
     <div>
-      <h1>Projector & Booth CMMS Portal</h1>
-      <p>Sabah & Selangor Circuit • Integrator: Cine Technica</p>
+      <h1>Projector & Booth CMMS</h1>
+      <p id="brandSub">Integrator: Cine Technica</p>
     </div>
   </div>
   <div class="header-actions">
-    <span class="pill" id="draftStatus">Connecting...</span>
-    <button class="btn-secondary btn-sm" onclick="syncNow()">Sync Now</button>
-    <button class="btn-secondary btn-sm" onclick="configureSheet()">Set Sheet Link</button>
-    <button class="btn-primary btn-sm" onclick="switchTab('maintenance')">+ Log Booth Service</button>
+    <span class="pill" id="draftStatus" data-mode="warn" role="status">Connecting…</span>
+    <button class="btn-secondary btn-sm" id="syncBtn" onclick="syncNow()">Sync now</button>
+    <button class="btn-secondary btn-sm" onclick="configureSheet()">Set sheet link</button>
+    <button class="btn-primary btn-sm" onclick="switchTab('maintenance')">+ Log booth service</button>
   </div>
 </header>
 
-<nav>
-  <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">1. Fleet Overview</button>
-  <button class="tab-btn" data-tab="registry" onclick="switchTab('registry')">2. Projector & IMB Registry (37)</button>
-  <button class="tab-btn" data-tab="maintenance" onclick="switchTab('maintenance')">3. Log Booth Maintenance</button>
-  <button class="tab-btn" data-tab="logs" onclick="switchTab('logs')">4. Service History</button>
-  <button class="tab-btn" data-tab="kdm" onclick="switchTab('kdm')">5. Studio KDM Export</button>
-  <button class="tab-btn" data-tab="movement" onclick="switchTab('movement')">6. Asset Movement</button>
+<nav role="tablist" aria-label="Sections">
+  <button class="tab-btn active" role="tab" aria-selected="true" data-tab="dashboard" onclick="switchTab('dashboard')">1. Fleet Overview</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="registry" onclick="switchTab('registry')">2. Projector & IMB Registry (37)</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="maintenance" onclick="switchTab('maintenance')">3. Log Booth Maintenance</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="logs" onclick="switchTab('logs')">4. Service History</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="kdm" onclick="switchTab('kdm')">5. Studio KDM Export</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="movement" onclick="switchTab('movement')">6. Asset Movement</button>
 </nav>
 
 <main>
   <!-- TAB 1: DASHBOARD -->
-  <section id="view-dashboard" class="view active">
+  <section id="view-dashboard" class="view active" role="tabpanel">
     <div id="downBanner" class="down-banner"></div>
     <div id="auditBanner" class="alert-banner"></div>
     <div class="kpi-grid" id="kpiGrid"></div>
 
     <div class="card" style="margin-bottom: 24px;">
       <div class="section-title">
-        <span>Cinema Branches (Click any branch to inspect halls)</span>
-        <span style="font-size:12px;color:var(--muted);">6 Sabah • 1 Selangor</span>
+        <span>Branches</span>
+        <span class="hint" id="branchSummary">Select a branch to see its halls</span>
       </div>
       <div class="branch-grid" id="branchGrid"></div>
     </div>
 
     <div class="card">
       <div class="section-title">
-        <span>Priority Watchlist: Down Screens, Lamp Lifespan (>=85%) & Missing Audit Data</span>
+        <span>Priority watchlist</span>
+        <span class="hint">Down screens, lamps at 85% or more, missing serials</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -197,8 +259,8 @@
               <th>Projector</th>
               <th>Light Source</th>
               <th>Runtime / Rated</th>
-              <th>Issue / Action Needed</th>
-              <th>Quick Action</th>
+              <th>Issue</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="watchlistBody"></tbody>
@@ -208,7 +270,7 @@
   </section>
 
   <!-- TAB 2: REGISTRY -->
-  <section id="view-registry" class="view">
+  <section id="view-registry" class="view" role="tabpanel">
     <div class="filters">
       <input type="text" id="searchInput" placeholder="Search QR ID, Serial, Model, Hall..." oninput="renderRegistry()" style="min-width:250px;" />
       <select id="branchFilter" onchange="renderRegistry()">
@@ -226,7 +288,7 @@
         <option value="ALERT">85%+ Lamp Alert Only</option>
         <option value="AUDIT">Missing Serial / Audit Gap</option>
       </select>
-      <button class="btn-primary btn-sm" type="button" onclick="openFleetAdd()">+ Add Screen</button>
+      <button class="btn-primary btn-sm" type="button" onclick="openFleetAdd()">+ Add screen</button>
     </div>
 
     <div class="table-wrap">
@@ -249,10 +311,10 @@
   </section>
 
   <!-- TAB 3: LOG MAINTENANCE -->
-  <section id="view-maintenance" class="view">
+  <section id="view-maintenance" class="view" role="tabpanel">
     <div class="card">
       <div class="section-title">
-        <span>Booth Service & Preventive Maintenance Form</span>
+        <span>Booth service and preventive maintenance</span>
         <span style="font-size:12px; color:#4ade80;" id="autoSaveIndicator">Draft synced locally</span>
       </div>
       <form id="mntForm" onsubmit="submitMaintenance(event)">
@@ -360,19 +422,19 @@
         </div>
 
         <div style="display:flex; gap:12px;">
-          <button type="submit" class="btn-primary">Submit Maintenance Record</button>
-          <button type="button" class="btn-secondary" onclick="clearDraft()">Clear Form Draft</button>
+          <button type="submit" class="btn-primary">Save maintenance record</button>
+          <button type="button" class="btn-secondary" onclick="clearDraft()">Clear draft</button>
         </div>
       </form>
     </div>
   </section>
 
   <!-- TAB 4: SERVICE HISTORY -->
-  <section id="view-logs" class="view">
+  <section id="view-logs" class="view" role="tabpanel">
     <div class="card">
       <div class="section-title">
-        <span>Submitted Maintenance History</span>
-        <button class="btn-secondary btn-sm" onclick="exportLogsCSV()">Download Logs CSV</button>
+        <span>Maintenance history</span>
+        <button class="btn-secondary btn-sm" onclick="exportLogsCSV()">Download CSV</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -395,7 +457,7 @@
   </section>
 
   <!-- TAB 5: STUDIO KDM EXPORT -->
-  <section id="view-kdm" class="view">
+  <section id="view-kdm" class="view" role="tabpanel">
     <div class="card">
       <div class="section-title">
         <span>1-Click Studio TCN / KDM Technical Sheet Generator</span>
@@ -405,8 +467,8 @@
       </p>
       <div class="filters">
         <select id="kdmBranchSelect" onchange="renderKdmPreview()"></select>
-        <button class="btn-primary" onclick="downloadBranchKdmCSV()">Download Branch Studio KDM Sheet (.CSV)</button>
-        <button class="btn-secondary" onclick="editBranchKdmEmail()">Update Branch KDM Email</button>
+        <button class="btn-primary" onclick="downloadBranchKdmCSV()">Download KDM sheet (CSV)</button>
+        <button class="btn-secondary" onclick="editBranchKdmEmail()">Update KDM email</button>
       </div>
       <div id="kdmBranchMeta" style="font-size:13px; margin-bottom:12px; color:var(--blue);"></div>
       <div class="table-wrap">
@@ -429,11 +491,11 @@
   </section>
 
   <!-- TAB 6: ASSET MOVEMENT -->
-  <section id="view-movement" class="view">
+  <section id="view-movement" class="view" role="tabpanel">
     <div class="kpi-grid" id="mvKpi"></div>
 
     <div class="card" style="margin-bottom:24px;">
-      <div class="section-title"><span>Record Asset Movement</span></div>
+      <div class="section-title"><span>Record asset movement</span></div>
       <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
         Track projectors and media servers moving between halls, branches, storage and vendors. Exchanging or installing a unit in a hall also updates the Projector &amp; IMB Registry.
       </p>
@@ -488,7 +550,7 @@
             <div class="form-group" id="mvInFromWrap"></div>
             <div class="form-group" id="mvOldToWrap"></div>
           </div>
-          <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;">NEW UNIT DETAILS</div>
+          <div class="fleet-sec" style="margin-top:4px;">New unit details</div>
           <div class="form-grid">
             <div class="form-group"><label>Make</label><input type="text" id="mvNewMake" oninput="onMoveChange()" /></div>
             <div class="form-group"><label>Model</label><input type="text" id="mvNewModel" oninput="onMoveChange()" /></div>
@@ -522,13 +584,13 @@
           <textarea id="mvNotes" rows="2" placeholder="Reference number, condition of the unit, delivery details..."></textarea>
         </div>
         <div id="mvPreview" style="font-size:12px;line-height:1.7;color:var(--muted);margin-bottom:14px;"></div>
-        <button type="submit" class="btn-primary">Save Movement</button>
+        <button type="submit" class="btn-primary">Save movement</button>
       </form>
     </div>
 
     <div class="card">
       <div class="section-title">
-        <span>Movement Records</span>
+        <span>Movement records</span>
         <button class="btn-secondary btn-sm" type="button" onclick="exportMovementsCSV()">Download CSV</button>
       </div>
       <div class="filters">
@@ -562,10 +624,10 @@
 <footer class="site-footer">10STAR CINEMAS SDN. BHD. - 2026 - Designed by EL</footer>
 
 <div class="modal-bg" id="fleetModal" onclick="if(event.target===this)closeFleetModal()">
-  <div class="modal-card">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="fleetTitle">
     <div class="section-title"><span id="fleetTitle">Edit Fleet Details</span><button class="btn-secondary btn-sm" type="button" onclick="closeFleetModal()">Close</button></div>
     <form id="fleetForm" onsubmit="saveFleet(event)">
-      <div class="fleet-sec">HALL</div>
+      <div class="fleet-sec">Hall</div>
       <div class="form-grid">
         <div class="form-group"><label>Branch *</label><select id="flBranch" onchange="onFleetBranchChange()"></select></div>
         <div class="form-group"><label>Screen number *</label><input type="number" id="flScreenNum" min="1" step="1" oninput="onFleetIdPreview()" /></div>
@@ -576,7 +638,7 @@
         <div class="form-group"><label>Status</label>
           <select id="flStatus"><option>Active</option><option>Needs Attention</option><option>Down / Awaiting Parts</option></select></div>
       </div>
-      <div class="fleet-sec">PROJECTOR</div>
+      <div class="fleet-sec">Projector</div>
       <div class="form-grid">
         <div class="form-group"><label>Make *</label><input type="text" id="flPrjMake" /></div>
         <div class="form-group"><label>Model *</label><input type="text" id="flPrjModel" /></div>
@@ -587,7 +649,7 @@
         <div class="form-group"><label>Rated lamp / laser hours *</label><input type="number" id="flRated" min="0" /></div>
         <div class="form-group"><label>Runtime hours</label><input type="number" id="flRuntime" min="0" /></div>
       </div>
-      <div class="fleet-sec">MEDIA SERVER / IMB</div>
+      <div class="fleet-sec">Media server / IMB</div>
       <div class="form-grid">
         <div class="form-group"><label>Make</label><input type="text" id="flSrvMake" /></div>
         <div class="form-group"><label>Model</label><input type="text" id="flSrvModel" /></div>
@@ -604,14 +666,14 @@
   </div>
 </div>
 
-<div class="toast" id="toast">Saved!</div>
+<div class="toast" id="toast" role="status" aria-live="polite">Saved!</div>
 
 <script>
 // No business data is stored in this file. All records are loaded from the linked Google Sheet.
-const INITIAL_BRANCHES = [];
-const RAW_SCREENS = [];
-const INITIAL_LOGS = [];
 
+const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
+const lampAlert = x => x.ratedHrs > 0 && x.runtimeHrs >= x.ratedHrs * 0.85;
+const lampPct = x => x.ratedHrs > 0 ? Math.round((x.runtimeHrs / x.ratedHrs) * 100) : 0;
 const CHECKLISTS = {
   Laser: ["Air Intake Filters Cleaned", "Laser Phosphor Cooling & Chiller Checked", "Optical Port Window Dusted", "IMB/Server RAID Storage Health Checked", "DCI 14.0 fL & Color Test Pattern Verified"],
   Xenon: ["Xenon Bulb Hours & Strike Count Logged", "Exhaust Duct CFM & Fan Checked", "UV Blocker & Reflector Inspected", "XYZ Lamp Alignment Checked", "Air Intake Filters Cleaned"],
@@ -629,23 +691,6 @@ const SWAP_LABEL = { projector: "Projector", server: "Media server", lamp: "Lamp
 
 let state = { branches: [], screens: [], logs: [], movements: [] };
 
-function buildInitialScreens() {
-  return RAW_SCREENS.map(r => {
-    const pad = String(r[1]).padStart(2, "0");
-    return {
-      branch: r[0], screenNum: r[1],
-      hallId: `${r[0]}-H${pad}`,
-      prjId: `PRJ-${r[0]}-H${pad}`,
-      srvId: `SRV-${r[0]}-H${pad}`,
-      srvMake: r[2], srvModel: r[3], srvSerial: r[4], srvFw: r[5],
-      prjMake: r[6], prjModel: r[7], prjSerial: r[8], prjFw: r[9],
-      lightType: r[10], ratedHrs: r[11], runtimeHrs: r[12],
-      seats: r[13], ratio: r[14], installDate: r[15], notes: r[16],
-      status: "Active"
-    };
-  });
-}
-
 const LS_KEY = "10star_cmms_v1";
 const Q_KEY = "10star_cmms_queue";
 let API_URL = localStorage.getItem("10star_cmms_api") || "";
@@ -661,10 +706,7 @@ function setPill(text, mode) {
   const p = document.getElementById("draftStatus");
   if (!p) return;
   p.textContent = text;
-  const c = mode === "ok" ? ["rgba(34,197,94,0.15)", "#4ade80", "rgba(34,197,94,0.3)"]
-          : mode === "warn" ? ["rgba(245,158,11,0.18)", "#fbbf24", "rgba(245,158,11,0.3)"]
-          : ["rgba(239,68,68,0.18)", "#f87171", "rgba(239,68,68,0.3)"];
-  p.style.background = c[0]; p.style.color = c[1]; p.style.borderColor = c[2];
+  p.dataset.mode = mode || "ok";
 }
 
 function loadState() {
@@ -766,12 +808,22 @@ async function syncFromSheet(full) {
     if (full) initDropdowns();
     renderAll();
     setPill("Synced with Google Sheets", "ok");
+    return true;
   } catch (e) {
     setPill("Offline - showing last saved data", "warn");
+    return false;
   }
 }
 
-async function syncNow() { await syncFromSheet(true); showToast("Sync finished"); }
+async function syncNow() {
+  if (!API_URL) { showError("No sheet is linked yet. Click Set sheet link and enter the Apps Script URL and access key."); return; }
+  const btn = document.getElementById("syncBtn");
+  btn.disabled = true; btn.textContent = "Syncing…";
+  let ok = false;
+  try { ok = await syncFromSheet(true); } finally { btn.disabled = false; btn.textContent = "Sync now"; }
+  if (ok) showToast("Synced with Google Sheets");
+  else showError("Could not sync. Check your internet connection, the Apps Script URL and the access key.");
+}
 
 function configureSheet() {
   const url = prompt("Paste the Apps Script Web App URL (ends with /exec):", API_URL);
@@ -785,9 +837,10 @@ function configureSheet() {
 }
 
 function switchTab(tab) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".tab-btn").forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById(`view-${tab}`).classList.add("active");
+  if (window.scrollTo) { try { window.scrollTo({ top: 0 }); } catch (e) {} }
 }
 
 function initDropdowns() {
@@ -843,7 +896,7 @@ function updateAlertIndicators(down) {
 
 function renderDashboard() {
   const totalSeats = state.screens.reduce((a, s) => a + s.seats, 0);
-  const lampAlerts = state.screens.filter(s => s.runtimeHrs >= s.ratedHrs * 0.85);
+  const lampAlerts = state.screens.filter(s => lampAlert(s));
   const missingSerials = state.screens.filter(s => s.prjSerial === "MISSING");
   const missingKdm = state.branches.filter(b => !b.kdmEmail);
 
@@ -858,9 +911,9 @@ function renderDashboard() {
       <div>
         ${downScreens.length ? `<strong>⚠ ${downScreens.length} screen${downScreens.length > 1 ? "s are" : " is"} DOWN:</strong> ${names(downScreens)}` : ""}
         ${downScreens.length && attnScreens.length ? "<br>" : ""}
-        ${attnScreens.length ? `<span style="color:#fde68a;">${attnScreens.length} need${attnScreens.length > 1 ? "" : "s"} attention: ${names(attnScreens)}</span>` : ""}
+        ${attnScreens.length ? `<span style="color:#FDBA74;">${attnScreens.length} need${attnScreens.length > 1 ? "" : "s"} attention: ${names(attnScreens)}</span>` : ""}
       </div>
-      <button class="btn-secondary btn-sm" onclick="showDownScreens()">View in Registry</button>`;
+      <button class="btn-secondary btn-sm" onclick="showDownScreens()">View in registry</button>`;
   } else {
     downBanner.style.display = "none";
     downBanner.innerHTML = "";
@@ -870,7 +923,7 @@ function renderDashboard() {
   const banner = document.getElementById("auditBanner");
   if (!state.screens.length) {
     banner.style.display = "flex";
-    banner.innerHTML = `<div><strong>No data loaded yet.</strong> Click "Set Sheet Link" at the top and enter the Apps Script URL and access key.</div>`;
+    banner.innerHTML = `<div><strong>No data loaded yet.</strong> Click "Set sheet link" at the top and enter the Apps Script URL and access key.</div>`;
   } else if (missingSerials.length || missingKdm.length) {
     banner.style.display = "flex";
     banner.innerHTML = `
@@ -879,7 +932,7 @@ function renderDashboard() {
         ${missingSerials.length} projector serial(s) pending booth check at 1ACC •
         ${missingKdm.length} branch KDM email(s) missing (${missingKdm.map(b=>b.code).join(", ")}).
       </div>
-      <button class="btn-secondary btn-sm" onclick="filterAuditGaps()">Fix Serials Now</button>
+      <button class="btn-secondary btn-sm" onclick="filterAuditGaps()">Fix serials</button>
     `;
   } else {
     banner.style.display = "none";
@@ -887,52 +940,58 @@ function renderDashboard() {
 
   document.getElementById("kpiGrid").innerHTML = `
     <div class="card">
-      <div class="kpi-label">Active Cinema Fleet</div>
-      <div class="kpi-val">${activeScreens.length} <span style="font-size:15px;font-weight:600;color:var(--muted);">of ${state.screens.length} Screens</span></div>
-      <div class="kpi-sub">${state.branches.length} Branches • ${totalSeats.toLocaleString()} Total Seats</div>
+      <div class="kpi-label">Active screens</div>
+      <div class="kpi-val">${activeScreens.length} <span style="font-size:15px;font-weight:600;color:var(--muted);">of ${state.screens.length}</span></div>
+      <div class="kpi-sub">${plural(state.branches.length, "branch", "branches")}, ${plural(totalSeats, "seat")} in total</div>
     </div>
-    <div class="card" style="${downScreens.length ? "border-color:rgba(239,68,68,0.6);background:rgba(239,68,68,0.08);" : ""}">
-      <div class="kpi-label">Screens Down</div>
-      <div class="kpi-val" style="color:${downScreens.length ? "#f87171" : "var(--green)"};">${downScreens.length} ${downScreens.length === 1 ? "Screen" : "Screens"}</div>
-      <div class="kpi-sub">${attnScreens.length ? attnScreens.length + " more need attention" : (downScreens.length ? "Not available for shows" : "All screens operational")}</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Light Source Mix</div>
-      <div class="kpi-val" style="color:var(--blue);">${state.screens.filter(x => x.lightType === "Laser").length} Laser</div>
-      <div class="kpi-sub">${state.screens.filter(x => x.lightType === "Xenon").length} Xenon Arc • ${state.screens.filter(x => x.lightType === "Dual").length} NEC Dual-Lamp</div>
+    <div class="card" style="${downScreens.length ? "border-color:rgba(242,109,109,0.6);background:rgba(242,109,109,0.08);" : ""}">
+      <div class="kpi-label">Screens down</div>
+      <div class="kpi-val" style="color:${downScreens.length ? "var(--red)" : "var(--green)"};">${downScreens.length}</div>
+      <div class="kpi-sub">${attnScreens.length ? attnScreens.length + " more need attention" : (downScreens.length ? "Not available for shows" : "All screens running")}</div>
     </div>
     <div class="card">
-      <div class="kpi-label">85%+ Lamp Alerts</div>
-      <div class="kpi-val" style="color:${lampAlerts.length ? 'var(--amber)' : 'var(--green)'};">${lampAlerts.length} Units</div>
-      <div class="kpi-sub">Requires bulb order / swap planning</div>
+      <div class="kpi-label">Light source</div>
+      <div class="kpi-val" style="color:var(--blue);">${state.screens.filter(x => x.lightType === "Laser").length} <span style="font-size:15px;font-weight:600;color:var(--muted);">laser</span></div>
+      <div class="kpi-sub">${state.screens.filter(x => x.lightType === "Xenon").length} Xenon, ${state.screens.filter(x => x.lightType === "Dual").length} dual-lamp</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Maintenance Logs</div>
+      <div class="kpi-label">Lamps at 85% or more</div>
+      <div class="kpi-val" style="color:${lampAlerts.length ? 'var(--amber)' : 'var(--green)'};">${lampAlerts.length}</div>
+      <div class="kpi-sub">Plan a bulb order or swap</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Maintenance records</div>
       <div class="kpi-val" style="color:var(--green);">${state.logs.length}</div>
-      <div class="kpi-sub">Shared via Google Sheets</div>
+      <div class="kpi-sub">Shared through Google Sheets</div>
     </div>
   `;
 
+  const stCount = {};
+  state.branches.forEach(b => { stCount[b.state] = (stCount[b.state] || 0) + 1; });
+  const bs = document.getElementById("branchSummary");
+  if (bs) bs.textContent = state.branches.length ? Object.keys(stCount).map(k => `${stCount[k]} ${k}`).join(", ") + ". Select a branch to see its halls." : "Select a branch to see its halls";
+  const bsub = document.getElementById("brandSub");
+  if (bsub) bsub.textContent = (Object.keys(stCount).length ? Object.keys(stCount).join(" and ") + " circuit. " : "") + "Integrator: Cine Technica";
   const bg = document.getElementById("branchGrid");
   bg.innerHTML = state.branches.map(b => {
     const halls = state.screens.filter(s => s.branch === b.code);
     const seats = halls.reduce((a, s) => a + s.seats, 0);
-    const alerts = halls.filter(s => s.runtimeHrs >= s.ratedHrs * 0.85 || s.prjSerial === "MISSING" || isOff(s)).length;
+    const alerts = halls.filter(s => lampAlert(s) || s.prjSerial === "MISSING" || isOff(s)).length;
     const downN = halls.filter(isDown).length;
     const models = [...new Set(halls.map(h => h.prjModel))].join(", ");
     return `
-      <div class="branch-card" onclick="openBranchInRegistry('${b.code}')" style="cursor:pointer;">
+      <div class="branch-card" role="button" tabindex="0" data-b="${esc(b.code)}" onclick="openBranchInRegistry(this.dataset.b)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBranchInRegistry(this.dataset.b)}">
         <div class="branch-top">
           <div>
-            <span class="branch-code">${b.code}</span>
-            <div style="font-weight:600;font-size:14px;">${b.name}</div>
+            <span class="branch-code">${esc(b.code)}</span>
+            <div style="font-weight:600;font-size:14px;">${esc(b.name)}</div>
           </div>
-          <span class="badge ${downN ? 'badge-danger' : alerts ? 'badge-warn' : 'badge-ok'}">${downN ? downN + ' Down' : alerts ? alerts + ' Action(s)' : 'Healthy'}</span>
+          <span class="badge ${downN ? 'badge-danger' : alerts ? 'badge-warn' : 'badge-ok'}">${downN ? downN + ' Down' : alerts ? plural(alerts, 'item') + ' to check' : 'All good'}</span>
         </div>
-        <div style="font-size:12px;color:var(--muted);">${b.city}, ${b.state} • ${halls.length} Screens • ${seats} Seats</div>
-        <div style="font-size:12px;">Projectors: <strong>${models}</strong></div>
-        <div style="font-size:11px;color:${b.kdmEmail ? 'var(--muted)' : '#fbbf24'};">
-          KDM: ${esc(b.kdmEmail) || 'MISSING KDM EMAIL'}
+        <div style="font-size:13px;color:var(--muted);">${esc(b.city)}, ${esc(b.state)}. ${plural(halls.length, "screen")}, ${plural(seats, "seat")}</div>
+        <div style="font-size:13px;">Projectors: <strong>${esc(models)}</strong></div>
+        <div style="font-size:11px;color:${b.kdmEmail ? 'var(--muted)' : 'var(--amber)'};">
+          KDM email: ${esc(b.kdmEmail) || 'missing'}
         </div>
       </div>
     `;
@@ -940,7 +999,7 @@ function renderDashboard() {
 
   const rank = x => isDown(x) ? 0 : isOff(x) ? 1 : x.prjSerial === "MISSING" ? 2 : 3;
   const watchItems = state.screens
-    .filter(x => x.runtimeHrs >= x.ratedHrs * 0.85 || x.prjSerial === "MISSING" || isOff(x))
+    .filter(x => lampAlert(x) || x.prjSerial === "MISSING" || isOff(x))
     .sort((x, y) => rank(x) - rank(y));
   const wb = document.getElementById("watchlistBody");
   wb.innerHTML = watchItems.length ? watchItems.map(x => {
@@ -949,7 +1008,7 @@ function renderDashboard() {
     if (isDown(x)) issues.push(`<span class="badge badge-danger">SCREEN DOWN — ${esc(x.status)}</span>`);
     else if (isOff(x)) issues.push(`<span class="badge badge-warn">${esc(x.status)}</span>`);
     if (x.prjSerial === "MISSING") issues.push(`<span class="badge badge-warn">Missing Chassis Serial</span>`);
-    if (x.runtimeHrs >= x.ratedHrs * 0.85) issues.push(`<span class="badge badge-danger">${pct}% Bulb Lifespan Reached</span>`);
+    if (lampAlert(x)) issues.push(`<span class="badge badge-danger">${pct}% Bulb Lifespan Reached</span>`);
     const p = esc(x.prjId);
     const action = isOff(x)
       ? `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">Log Service</button>
@@ -968,7 +1027,7 @@ function renderDashboard() {
         <td><div style="display:flex;gap:6px;flex-wrap:wrap;">${action}</div></td>
       </tr>
     `;
-  }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">All screens are healthy with zero pending alerts!</td></tr>`;
+  }).join("") : `<tr><td class="empty" colspan="7">Nothing needs attention. All screens are running and every lamp is under 85%.</td></tr>`;
 }
 
 function renderRegistry() {
@@ -981,7 +1040,7 @@ function renderRegistry() {
     if (bf !== "ALL" && s.branch !== bf) return false;
     if (lf !== "ALL" && s.lightType !== lf) return false;
     if (sf === "DOWN" && !isOff(s)) return false;
-    if (sf === "ALERT" && s.runtimeHrs < s.ratedHrs * 0.85) return false;
+    if (sf === "ALERT" && !lampAlert(s)) return false;
     if (sf === "AUDIT" && s.prjSerial !== "MISSING") return false;
     if (q) {
       const hay = `${s.prjId} ${s.hallId} ${s.prjMake} ${s.prjModel} ${s.prjSerial} ${s.srvMake} ${s.srvModel} ${s.srvSerial} ${s.notes}`.toLowerCase();
@@ -990,8 +1049,13 @@ function renderRegistry() {
     return true;
   });
 
-  document.getElementById("registryBody").innerHTML = filtered.map(s => {
-    const pct = Math.min(100, Math.round((s.runtimeHrs / s.ratedHrs) * 100));
+  const regBody = document.getElementById("registryBody");
+  if (!filtered.length) {
+    regBody.innerHTML = `<tr><td class="empty" colspan="8">${state.screens.length ? "No screens match these filters. Clear the search or choose All in the filters." : "No screens loaded yet. Link your sheet with Set sheet link, or use Add screen."}</td></tr>`;
+    return;
+  }
+  regBody.innerHTML = filtered.map(s => {
+    const pct = Math.min(100, lampPct(s));
     const barColor = pct >= 95 ? "var(--red)" : pct >= 85 ? "var(--amber)" : "var(--green)";
     const statusBadge = s.status !== "Active"
       ? `<span class="badge ${isDown(s) ? "badge-danger" : "badge-warn"}">${esc(s.status)}</span>`
@@ -999,33 +1063,32 @@ function renderRegistry() {
 
     return `
       <tr class="${isDown(s) ? "row-down" : isOff(s) ? "row-attn" : ""}">
-        <td><strong>${s.prjId}</strong></td>
-        <td><strong>${s.hallId}</strong></td>
+        <td><strong>${esc(s.prjId)}</strong></td>
+        <td><strong>${esc(s.hallId)}</strong></td>
         <td>
-          ${s.prjMake} <strong>${s.prjModel}</strong><br>
-          <span style="font-size:11px;color:${s.prjSerial==='MISSING'?'#fbbf24':'var(--muted)'};">
-            S/N: ${esc(s.prjSerial)} • FW: ${esc(s.prjFw)}
+          ${esc(s.prjMake)} <strong>${esc(s.prjModel)}</strong><br>
+          <span style="font-size:11px;color:${s.prjSerial==='MISSING'?'var(--amber)':'var(--muted)'};">
+            S/N ${esc(s.prjSerial)}. Firmware ${esc(s.prjFw)}
           </span>
         </td>
         <td>
-          <span class="badge badge-info">${s.lightType}</span>
-          <div style="font-size:12px;margin-top:3px;">${s.runtimeHrs.toLocaleString()} / ${s.ratedHrs.toLocaleString()} hrs (${pct}%)</div>
+          <span class="badge badge-info">${esc(s.lightType)}</span>
+          <div style="font-size:12px;margin-top:3px;">${Number(s.runtimeHrs).toLocaleString()} / ${Number(s.ratedHrs).toLocaleString()} hrs (${pct}%)</div>
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${barColor};"></div></div>
         </td>
         <td>
-          ${s.srvMake} ${s.srvModel}<br>
-          <span style="font-size:11px;color:var(--muted);">S/N: ${esc(s.srvSerial)} • FW: ${esc(s.srvFw)}</span>
+          ${esc(s.srvMake)} ${esc(s.srvModel)}<br>
+          <span style="font-size:11px;color:var(--muted);">S/N ${esc(s.srvSerial)}. Firmware ${esc(s.srvFw)}</span>
         </td>
         <td style="font-size:12px;">
-          ${s.seats} seats • ${s.ratio}<br>
-          <span style="color:var(--muted);">7.1 Audio • HFR: Yes</span>
+          ${Number(s.seats).toLocaleString()} seats, ${esc(s.ratio)}
         </td>
         <td>${statusBadge}</td>
         <td>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn-primary btn-sm" onclick="quickLog('${s.prjId}')">Log PM</button>
-            <button class="btn-secondary btn-sm" onclick="promptSerial('${s.prjId}')">Edit S/N</button>
-            <button class="btn-secondary btn-sm" onclick="openFleetEdit(this.dataset.p)" data-p="${esc(s.prjId)}">Edit Details</button>
+            <button class="btn-primary btn-sm" data-p="${esc(s.prjId)}" onclick="quickLog(this.dataset.p)">Log PM</button>
+            <button class="btn-secondary btn-sm" data-p="${esc(s.prjId)}" onclick="promptSerial(this.dataset.p)">Edit S/N</button>
+            <button class="btn-secondary btn-sm" onclick="openFleetEdit(this.dataset.p)" data-p="${esc(s.prjId)}">Edit details</button>
           </div>
         </td>
       </tr>
@@ -1196,7 +1259,7 @@ function applySerialEdits(s) {
 function submitSwap(a, hoursInput, checked) {
   const group = document.getElementById("fSwapGroup").value;
   const b = state.screens.find(x => x.prjId === document.getElementById("fSwapTarget").value);
-  if (!b || b.prjId === a.prjId) { alert("Select the hall you swapped with."); return; }
+  if (!b || b.prjId === a.prjId) { showError("Select the hall you swapped with."); return; }
   if (group === "lamp" && a.lightType !== b.lightType &&
       !confirm(`Light source types differ (${a.lightType} vs ${b.lightType}). Exchange runtime hours anyway?`)) return;
   const ok = confirm(`${SWAP_LABEL[group]} exchange\n\n${a.hallId} receives: ${describeUnit(b, group)}\n${b.hallId} receives: ${describeUnit(a, group)}\n\nThis updates the registry for both halls. Continue?`);
@@ -1260,7 +1323,7 @@ function submitMaintenance(e) {
   e.preventDefault();
   const prjId = document.getElementById("fProjector").value;
   const s = state.screens.find(x => x.prjId === prjId);
-  if (!s) { alert("No projector selected. Link the Google Sheet first."); return; }
+  if (!s) { showError("No projector selected. Link the Google Sheet first."); return; }
   const cat = document.getElementById("fCategory").value;
   const hoursInput = Number(document.getElementById("fHours").value);
   const fw = document.getElementById("fFirmware").value.trim();
@@ -1275,7 +1338,7 @@ function submitMaintenance(e) {
     const group = document.getElementById("fSwapGroup").value;
     if (group !== "other") { submitSwap(s, hoursInput, checked); return; }
     const part = document.getElementById("fSwapPart").value.trim();
-    if (!part) { alert("Enter the part that was swapped."); return; }
+    if (!part) { showError("Enter the part that was swapped."); return; }
     noteText = `Part swapped: ${part}` + (noteText.trim() ? ` | ${noteText.trim()}` : "");
   }
 
@@ -1313,21 +1376,25 @@ function submitMaintenance(e) {
 }
 
 function renderLogs() {
-  document.getElementById("logsBody").innerHTML = state.logs.map(l => `
+  const body = document.getElementById("logsBody");
+  if (!state.logs.length) { body.innerHTML = `<tr><td class="empty" colspan="8">No maintenance records yet. Use "Log booth service" to add the first one.</td></tr>`; return; }
+  body.innerHTML = state.logs.map(l => {
+    const cat = String(l.cat || "");
+    return `
     <tr>
-      <td><strong>${l.id}</strong></td>
-      <td>${l.date}</td>
-      <td><strong>${l.hallId}</strong><br><span style="font-size:11px;color:var(--muted);">${l.model}</span></td>
-      <td><span class="badge ${l.cat==='Lamp Replacement'?'badge-info':l.cat==='Parts Swapping'?'badge-warn':'badge-ok'}">${l.cat}</span></td>
-      <td>${l.hours.toLocaleString()} h</td>
-      <td>${l.fl} fL / ${l.temp} °C</td>
+      <td><strong>${esc(l.id)}</strong></td>
+      <td>${esc(l.date)}</td>
+      <td><strong>${esc(l.hallId)}</strong><br><span style="font-size:12px;color:var(--muted);">${esc(l.model)}</span></td>
+      <td><span class="badge ${cat==='Lamp Replacement'?'badge-info':cat==='Parts Swapping'?'badge-warn':'badge-ok'}">${esc(cat)}</span></td>
+      <td>${Number(l.hours || 0).toLocaleString()} h</td>
+      <td>${esc(l.fl)} fL / ${esc(l.temp)} °C</td>
       <td style="max-width:340px;">
-        <div style="font-size:11px;color:var(--blue);">${esc(l.checklist.join(" • "))}</div>
-        <div style="font-size:12px;margin-top:2px;">${esc(l.notes)}</div>
+        <div style="font-size:12px;color:var(--blue);">${esc((l.checklist || []).join(", "))}</div>
+        <div style="font-size:13px;margin-top:2px;">${esc(l.notes)}</div>
       </td>
-      <td>${esc(l.tech)}<br><span style="font-size:11px;color:var(--muted);">RM ${Number(l.cost).toFixed(2)}</span></td>
-    </tr>
-  `).join("");
+      <td>${esc(l.tech)}<br><span style="font-size:12px;color:var(--muted);">RM ${Number(l.cost || 0).toFixed(2)}</span></td>
+    </tr>`;
+  }).join("");
 }
 
 function renderKdmPreview() {
@@ -1358,26 +1425,36 @@ function renderKdmPreview() {
 function downloadBranchKdmCSV() {
   const code = document.getElementById("kdmBranchSelect").value;
   const b = state.branches.find(x => x.code === code);
-  if (!b) return;
+  if (!b) { showError("Choose a branch first."); return; }
   const halls = state.screens.filter(s => s.branch === code);
-  let csv = `Theatre Name,${b.name}\nCircuit Code,${b.code}\nCity,${b.city}\nState,${b.state}\nBranch Email,${b.email}\nKDM Email,${b.kdmEmail || 'PENDING'}\n\n`;
-  csv += `Screen Number,Server Make,Server Model,Server Serial,Server Firmware,Projector Make,Projector Model,Projector Serial,Projector Firmware,Audio Type,Seat Count,Aspect Ratio,Integrator,HFR Capable\n`;
+  let csv = csvRow(["Theatre Name", b.name]) + csvRow(["Circuit Code", b.code]) + csvRow(["City", b.city]) + csvRow(["State", b.state]) +
+    csvRow(["Branch Email", b.email]) + csvRow(["KDM Email", b.kdmEmail || "PENDING"]) + "\n";
+  csv += csvRow(["Screen Number", "Server Make", "Server Model", "Server Serial", "Server Firmware", "Projector Make", "Projector Model", "Projector Serial", "Projector Firmware", "Audio Type", "Seat Count", "Aspect Ratio", "Integrator", "HFR Capable"]);
   halls.forEach(s => {
-    csv += `${s.screenNum},${s.srvMake},${s.srvModel},${s.srvSerial},${s.srvFw},${s.prjMake},${s.prjModel},${s.prjSerial},${s.prjFw},7.1,${s.seats},${s.ratio},Cine Technica,Yes\n`;
+    csv += csvRow([s.screenNum, s.srvMake, s.srvModel, s.srvSerial, s.srvFw, s.prjMake, s.prjModel, s.prjSerial, s.prjFw, "7.1", s.seats, s.ratio, "Cine Technica", "Yes"]);
   });
   triggerDownload(csv, `10Star_${b.code}_Studio_KDM_Server_Sheet.csv`);
 }
 
 function exportLogsCSV() {
-  let csv = `Log ID,Date,Hall ID,Projector ID,Model,Category,Runtime Hours,Brightness fL,Temp C,Cost MYR,Technician,Notes\n`;
+  if (!state.logs.length) { showError("There are no maintenance records to download yet."); return; }
+  let csv = csvRow(["Log ID", "Date", "Hall ID", "Projector ID", "Model", "Category", "Runtime Hours", "Brightness fL", "Temp C", "Cost MYR", "Technician", "Checklist", "Notes"]);
   state.logs.forEach(l => {
-    csv += `${l.id},${l.date},${l.hallId},${l.prjId},"${l.model}","${l.cat}",${l.hours},${l.fl},${l.temp},${l.cost},"${l.tech}","${String(l.notes).replace(/"/g,'""')}"\n`;
+    csv += csvRow([l.id, l.date, l.hallId, l.prjId, l.model, l.cat, l.hours, l.fl, l.temp, l.cost, l.tech, (l.checklist || []).join(" | "), l.notes]);
   });
   triggerDownload(csv, `10Star_Maintenance_History.csv`);
 }
 
+// Quotes a CSV cell. Values that start with = + - @ are prefixed with an apostrophe so Excel never runs them as formulas.
+function csvCell(v) {
+  let t = (v === undefined || v === null) ? "" : String(v);
+  if (/^[=+\-@\t\r]/.test(t) && isNaN(Number(t))) t = "'" + t;
+  return `"${t.replace(/"/g, '""')}"`;
+}
+const csvRow = arr => arr.map(csvCell).join(",") + "\n";
+
 function triggerDownload(content, filename) {
-  const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\ufeff" + content], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename; a.click();
@@ -1431,12 +1508,16 @@ function quickLog(prjId) {
   switchTab("maintenance");
 }
 
-function showToast(msg) {
+let toastTimer;
+function showToast(msg, isError) {
   const t = document.getElementById("toast");
   t.textContent = msg;
+  t.className = "toast" + (isError ? " err" : "");
   t.style.display = "block";
-  setTimeout(() => { t.style.display = "none"; }, 2800);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, isError ? 6500 : 2800);
 }
+function showError(msg) { showToast(msg, true); }
 
 
 // =====================================================================
@@ -1639,7 +1720,7 @@ function submitMovement(e) {
 
 function doExchange(g, c) {
   const a = state.screens.find(x => x.prjId === val("mvHallA")), b = state.screens.find(x => x.prjId === val("mvHallB"));
-  if (!a || !b || a.prjId === b.prjId) { alert("Select two different halls."); return; }
+  if (!a || !b || a.prjId === b.prjId) { showError("Select two different halls."); return; }
   if (!confirm(`${assetLabel(g)} exchange\n\n${a.hallId} receives: ${describeUnit(b, g)}\n${b.hallId} receives: ${describeUnit(a, g)}\n\nThis updates the registry for both halls. Continue?`)) return;
   const A0 = Object.assign({}, a), B0 = Object.assign({}, b);
   SWAP_FIELDS[g].forEach(f => { const t = a[f]; a[f] = b[f]; b[f] = t; });
@@ -1655,10 +1736,10 @@ function doInstall(g, c) {
   const x = state.screens.find(y => y.prjId === val("mvHall"));
   const from = resolveLoc("mvInFrom"), oldTo = resolveLoc("mvOldTo");
   const serial = val("mvNewSerial").trim();
-  if (!x) { alert("Select the hall."); return; }
-  if (!from) { alert("Choose where the new unit comes from (type the place if you pick Other)."); return; }
-  if (!oldTo) { alert("Choose where the old unit goes to (type the place if you pick Other)."); return; }
-  if (!serial) { alert("Enter the serial number of the new unit."); return; }
+  if (!x) { showError("Select the hall."); return; }
+  if (!from) { showError("Choose where the new unit comes from (type the place if you pick Other)."); return; }
+  if (!oldTo) { showError("Choose where the old unit goes to (type the place if you pick Other)."); return; }
+  if (!serial) { showError("Enter the serial number of the new unit."); return; }
   const map = INSTALL_MAP[g];
   const unit = { make: val("mvNewMake").trim(), model: val("mvNewModel").trim(), serial, fw: val("mvNewFw").trim() };
   if (g === "projector") {
@@ -1682,20 +1763,20 @@ function doInstall(g, c) {
 
 function doMove(g, c) {
   const from = resolveLoc("mvMvFrom"), to = resolveLoc("mvMvTo");
-  if (!from) { alert("Choose where the unit is moving from (type the place if you pick Other)."); return; }
-  if (!to) { alert("Choose where the unit is moving to (type the place if you pick Other)."); return; }
-  if (from.location === to.location) { alert("From and To are the same place."); return; }
+  if (!from) { showError("Choose where the unit is moving from (type the place if you pick Other)."); return; }
+  if (!to) { showError("Choose where the unit is moving to (type the place if you pick Other)."); return; }
+  if (from.location === to.location) { showError("From and To are the same place."); return; }
   let make, model, serial, fromPrjId = "";
   const mk = { date: c.date, assetType: assetLabel(g), reason: c.reason, tech: c.tech, notes: c.notes, moveType: "Move / Transfer" };
   if (from.prjId) {
-    if (g === "other") { alert("Choose Projector or Media server when a unit leaves a hall."); return; }
+    if (g === "other") { showError("Choose Projector or Media server when a unit leaves a hall."); return; }
     const x = state.screens.find(y => y.prjId === from.prjId);
     const map = INSTALL_MAP[g];
     make = x[map.make]; model = x[map.model]; serial = x[map.serial]; fromPrjId = x.prjId;
     if (document.getElementById("mvMvDown").checked) x.status = "Down / Awaiting Parts";
   } else {
     make = val("mvMvMake").trim(); model = val("mvMvModel").trim(); serial = val("mvMvSerial").trim();
-    if (!serial && !model) { alert("Enter the model / description or the serial number of the unit."); return; }
+    if (!serial && !model) { showError("Enter the model / description or the serial number of the unit."); return; }
   }
   addLocalMovement(Object.assign({ id: tmpMoveId("m") }, mk, { make, model, serial, fromBranch: from.branch, fromLocation: from.location, toBranch: to.branch, toLocation: to.location }));
   pushOp("move", { group: g, assetType: assetLabel(g), make, model, serial, fromPrjId, from: { branch: from.branch, location: from.location }, to: { branch: to.branch, location: to.location },
@@ -1761,11 +1842,11 @@ function mvSearchSerial(sn) {
 }
 
 function exportMovementsCSV() {
-  const q = v => `"${String(v === undefined || v === null ? "" : v).replace(/"/g, '""')}"`;
-  let csv = "Ref,Date,Asset,Make,Model,Serial,From Branch,From Location,To Branch,To Location,Inter-Branch,Type,Reason,Notes,By\n";
-  filteredMovements().forEach(m => {
-    csv += [m.id, m.date, m.assetType, m.make, m.model, m.serial, m.fromBranch, m.fromLocation, m.toBranch, m.toLocation,
-      isInterBranch(m) ? "Yes" : "No", m.moveType, m.reason, m.notes, m.tech].map(q).join(",") + "\n";
+  const list = filteredMovements();
+  if (!list.length) { showError("There are no movement records to download."); return; }
+  let csv = csvRow(["Ref", "Date", "Asset", "Make", "Model", "Serial", "From Branch", "From Location", "To Branch", "To Location", "Inter-Branch", "Type", "Reason", "Notes", "By"]);
+  list.forEach(m => {
+    csv += csvRow([m.id, m.date, m.assetType, m.make, m.model, m.serial, m.fromBranch, m.fromLocation, m.toBranch, m.toLocation, isInterBranch(m) ? "Yes" : "No", m.moveType, m.reason, m.notes, m.tech]);
   });
   triggerDownload(csv, "10Star_Asset_Movements.csv");
 }
@@ -1803,11 +1884,12 @@ function openFleetEdit(prjId) {
   fleetFill(x);
   document.getElementById("fleetHint").textContent = "Branch, screen number and IDs can not be changed after a screen is created. To log a lamp change or service, use Log Booth Maintenance so the history is kept.";
   document.getElementById("fleetSave").textContent = "Save Changes";
-  document.getElementById("fleetModal").style.display = "flex";
+  modalOpener = document.activeElement; document.getElementById("fleetModal").style.display = "flex";
+  setTimeout(() => { const f = document.querySelector("#fleetModal select:not([disabled]), #fleetModal input:not([readonly])"); if (f) f.focus(); }, 30);
 }
 
 function openFleetAdd() {
-  if (!state.branches.length) { alert("Link the Google Sheet first (Set Sheet Link)."); return; }
+  if (!state.branches.length) { showError("Link the Google Sheet first (Set Sheet Link)."); return; }
   fleetMode = "add"; fleetPrjId = "";
   document.getElementById("fleetTitle").textContent = "Add New Screen";
   const br = document.getElementById("flBranch");
@@ -1818,7 +1900,8 @@ function openFleetAdd() {
   onFleetBranchChange();
   document.getElementById("fleetHint").textContent = "IDs are created automatically (for example BKT-H06, PRJ-BKT-H06, SRV-BKT-H06). They can not be changed later.";
   document.getElementById("fleetSave").textContent = "Add Screen";
-  document.getElementById("fleetModal").style.display = "flex";
+  modalOpener = document.activeElement; document.getElementById("fleetModal").style.display = "flex";
+  setTimeout(() => { const f = document.querySelector("#fleetModal select:not([disabled]), #fleetModal input:not([readonly])"); if (f) f.focus(); }, 30);
 }
 
 function onFleetBranchChange() {
@@ -1841,7 +1924,15 @@ function onFleetIdPreview() {
   document.getElementById("flIds").value = ids ? `${ids.hallId} | ${ids.prjId} | ${ids.srvId}` : "";
 }
 
-function closeFleetModal() { document.getElementById("fleetModal").style.display = "none"; }
+let modalOpener = null;
+function closeFleetModal() {
+  document.getElementById("fleetModal").style.display = "none";
+  if (modalOpener && document.contains(modalOpener)) modalOpener.focus();
+  modalOpener = null;
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.getElementById("fleetModal").style.display === "flex") closeFleetModal();
+});
 
 function readFleetForm() {
   const f = {};
@@ -1866,7 +1957,7 @@ function saveFleet(e) {
   e.preventDefault();
   const f = readFleetForm();
   const err = fleetValidate(f);
-  if (err) { alert(err); return; }
+  if (err) { showError(err); return; }
   if (fleetMode === "edit") {
     const x = state.screens.find(y => y.prjId === fleetPrjId);
     if (!x) { closeFleetModal(); return; }
@@ -1887,9 +1978,9 @@ function saveFleet(e) {
     return;
   }
   const code = val("flBranch"), n = Number(val("flScreenNum"));
-  if (!(n >= 1) || Math.floor(n) !== n) { alert("Screen number must be 1 or more."); return; }
+  if (!(n >= 1) || Math.floor(n) !== n) { showError("Screen number must be 1 or more."); return; }
   const ids = fleetIds(code, n);
-  if (state.screens.some(y => y.prjId === ids.prjId)) { alert(`${ids.hallId} already exists. Choose another screen number.`); return; }
+  if (state.screens.some(y => y.prjId === ids.prjId)) { showError(`${ids.hallId} already exists. Choose another screen number.`); return; }
   if (f.runtimeHrs === "") f.runtimeHrs = 0;
   const screen = Object.assign({}, f, { branch: code, screenNum: n }, ids);
   if (!screen.prjSerial) screen.prjSerial = "MISSING";
