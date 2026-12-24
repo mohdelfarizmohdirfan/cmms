@@ -32,7 +32,9 @@ Phone / PC  ->  index.html (GitHub Pages)  ->  Apps Script Web App  ->  Google S
 ### 1. Create the Google Sheet
 1. Open Google Sheets and choose **File > Import > Upload** the `.xlsx` file.
 2. Choose **Create new spreadsheet**.
-3. The tabs must be named `Branches`, `Screens`, `Logs` and `Transfers`. Do not rename, reorder or delete columns in row 1.
+3. The tabs must be named `Branches`, `Screens`, `Logs` and `Movements`. Do not rename, reorder or delete columns in row 1.
+
+**Upgrading from the earlier version (with a `Transfers` tab):** you do not need to re-import. Paste the new script and deploy a new version. The first time the portal loads, the script creates the `Movements` tab and copies the old `Transfers` rows into it (the old tab is left untouched and can be deleted later).
 
 ### 2. Add the Apps Script
 1. In the sheet, open **Extensions > Apps Script**.
@@ -66,14 +68,30 @@ This is needed once per phone or PC. The browser remembers it afterwards.
 | 3. Log Booth Maintenance | Form for service records. A *Lamp Replacement* resets runtime hours to 0 |
 | 3b. Parts Swapping (category in the form) | Exchange a projector, media server or lamp hours between two halls. The registry updates for both halls automatically |
 | 4. Service History | All submitted records, with CSV download |
-| 5. Studio KDM Export & Transfers | Download a branch KDM sheet, update the KDM email, view asset transfers |
+| 5. Studio KDM Export | Download a branch KDM sheet and update the branch KDM email |
+| 6. Asset Movement | Record and list every projector / media server movement between halls, branches, storage and vendors (see below) |
+
+## Asset Movement (tab 6)
+
+Use it to track where each projector and media server has been. Pick a movement type:
+
+| Type | Use it when | Registry |
+|------|-------------|----------|
+| Exchange between two halls | Two halls swap a projector or server (same or different branch) | Both halls updated |
+| Install / replace unit in a hall | A new, spare or repaired unit goes into a hall; the old unit goes to storage, a vendor, repair or scrap | The hall takes the new unit's details |
+| Move out / between places | A unit leaves a hall (for repair, loan, storage) or moves between storage rooms, vendors or branches | Log only. Optionally marks the hall *Down / Awaiting Parts* |
+
+- Every record shows the from/to branch and is flagged **Inter-branch** when the two branches differ.
+- Search by serial number (or click a serial in the list) to see the full history of one unit.
+- Filter by branch, movement type or *Inter-branch only*, and download the list as CSV.
+- If a returning unit has the same serial number as the one already in the hall, only the "install" record is added.
+- Records are saved in the `Movements` tab. Old records have no date, and a branch is only filled in when the place name starts with a branch code.
 
 ## Things to know
 
 - **Update delay:** a change from one branch can take up to 60 seconds to show on another. Press **Sync Now** to refresh immediately.
 - **Same item, same moment:** if two people edit the same projector at nearly the same time, the later edit wins. Log rows are always kept.
-- **Parts Swapping** moves the equipment details between the two halls in the `Screens` tab, adds a log row for each hall, and adds two rows to the `Transfers` tab (projector and server swaps). Each hall keeps its own seats, branch and notes.
-- **Transfers** can also be edited by hand in the `Transfers` tab of the sheet.
+- **Parts Swapping** (maintenance form) moves the equipment details between the two halls in the `Screens` tab, adds a log row for each hall, and adds two rows to the `Movements` tab (projector and server swaps). Each hall keeps its own seats, branch and notes.
 - **Runtime hours and lamp ratings** came from the original portal file, not from the May 2026 server details Excel.
 - **Backups:** make a copy of the Google Sheet now and then. Use **File > Version history** to undo mistakes.
 
@@ -89,7 +107,7 @@ This is needed once per phone or PC. The browser remembers it afterwards.
 |---------|-----------|
 | `No data loaded yet` | Click **Set Sheet Link** and enter the URL and secret word. |
 | `Sheet error: Unauthorized` | The secret word is wrong, or `ACCESS_KEY` is still `CHANGE-ME`. |
-| `Sheet error: Missing sheet tab` | A tab was renamed or deleted. Restore the names `Branches`, `Screens`, `Logs`, `Transfers`. |
+| `Sheet error: Missing sheet tab` | A tab was renamed or deleted. Restore the names `Branches`, `Screens`, `Logs` (the `Movements` tab is created automatically if it is missing). |
 | `Sheet is empty - import the xlsx first` | The `Screens` tab has no rows. Re-import the data. |
 | `Offline - N change(s) waiting to sync` | No internet. Entries are saved on the device and send when it reconnects. |
 | Page works but changes do not reach the sheet | After editing the script, deploy a **new version** of the web app. |

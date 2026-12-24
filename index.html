@@ -143,7 +143,8 @@
   <button class="tab-btn" data-tab="registry" onclick="switchTab('registry')">2. Projector & IMB Registry (37)</button>
   <button class="tab-btn" data-tab="maintenance" onclick="switchTab('maintenance')">3. Log Booth Maintenance</button>
   <button class="tab-btn" data-tab="logs" onclick="switchTab('logs')">4. Service History</button>
-  <button class="tab-btn" data-tab="kdm" onclick="switchTab('kdm')">5. Studio KDM Export & Transfers</button>
+  <button class="tab-btn" data-tab="kdm" onclick="switchTab('kdm')">5. Studio KDM Export</button>
+  <button class="tab-btn" data-tab="movement" onclick="switchTab('movement')">6. Asset Movement</button>
 </nav>
 
 <main>
@@ -368,9 +369,9 @@
     </div>
   </section>
 
-  <!-- TAB 5: STUDIO KDM EXPORT & TRANSFERS -->
+  <!-- TAB 5: STUDIO KDM EXPORT -->
   <section id="view-kdm" class="view">
-    <div class="card" style="margin-bottom:24px;">
+    <div class="card">
       <div class="section-title">
         <span>1-Click Studio TCN / KDM Technical Sheet Generator</span>
       </div>
@@ -400,25 +401,135 @@
         </table>
       </div>
     </div>
+  </section>
+
+  <!-- TAB 6: ASSET MOVEMENT -->
+  <section id="view-movement" class="view">
+    <div class="kpi-grid" id="mvKpi"></div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="section-title"><span>Record Asset Movement</span></div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+        Track projectors and media servers moving between halls, branches, storage and vendors. Exchanging or installing a unit in a hall also updates the Projector &amp; IMB Registry.
+      </p>
+      <form id="mvForm" onsubmit="submitMovement(event)">
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label>Movement type *</label>
+            <select id="mvType" onchange="onMoveTypeChange()">
+              <option value="exchange">Exchange between two halls</option>
+              <option value="install">Install / replace unit in a hall</option>
+              <option value="move">Move out / between places (log only)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Asset *</label>
+            <select id="mvAsset" onchange="onMoveChange(true)">
+              <option value="projector">Projector</option>
+              <option value="server">Media server / IMB</option>
+              <option value="other" id="mvAssetOther">Other part / equipment</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Movement date *</label>
+            <input type="date" id="mvDate" required />
+          </div>
+          <div class="form-group">
+            <label>Done by (PIC) *</label>
+            <input type="text" id="mvTech" required placeholder="Technician / engineer" />
+          </div>
+          <div class="form-group">
+            <label>Reason</label>
+            <select id="mvReason">
+              <option>Breakdown / repair</option>
+              <option>Upgrade</option>
+              <option>Hall closure / reduced demand</option>
+              <option>Branch reallocation</option>
+              <option>Spare / stock replenishment</option>
+              <option>Loan / temporary use</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="mvExchange" class="form-grid" style="margin-bottom:16px;">
+          <div class="form-group"><label>Hall A *</label><select id="mvHallA" onchange="onMoveChange()"></select></div>
+          <div class="form-group"><label>Hall B (swap with) *</label><select id="mvHallB" onchange="onMoveChange()"></select></div>
+        </div>
+
+        <div id="mvInstall" style="display:none;margin-bottom:16px;">
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="form-group"><label>Install in hall *</label><select id="mvHall" onchange="prefillInstall()"></select></div>
+            <div class="form-group" id="mvInFromWrap"></div>
+            <div class="form-group" id="mvOldToWrap"></div>
+          </div>
+          <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;">NEW UNIT DETAILS</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Make</label><input type="text" id="mvNewMake" oninput="onMoveChange()" /></div>
+            <div class="form-group"><label>Model</label><input type="text" id="mvNewModel" oninput="onMoveChange()" /></div>
+            <div class="form-group"><label>Serial number *</label><input type="text" id="mvNewSerial" autocomplete="off" oninput="onMoveChange()" /></div>
+            <div class="form-group"><label>Firmware</label><input type="text" id="mvNewFw" oninput="onMoveChange()" /></div>
+            <div class="form-group mv-prj"><label>Light source</label>
+              <select id="mvNewLight" onchange="onMoveChange()"><option>Laser</option><option>Xenon</option><option>Dual</option></select></div>
+            <div class="form-group mv-prj"><label>Rated lamp / laser hours</label><input type="number" id="mvNewRated" min="0" oninput="onMoveChange()" /></div>
+            <div class="form-group mv-prj"><label>Hours already run on this unit</label><input type="number" id="mvNewHours" min="0" value="0" oninput="onMoveChange()" /></div>
+          </div>
+        </div>
+
+        <div id="mvMove" style="display:none;margin-bottom:16px;">
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="form-group" id="mvMvFromWrap"></div>
+            <div class="form-group" id="mvMvToWrap"></div>
+          </div>
+          <div class="form-grid" id="mvMvManual">
+            <div class="form-group"><label>Make</label><input type="text" id="mvMvMake" /></div>
+            <div class="form-group"><label>Model / part description</label><input type="text" id="mvMvModel" /></div>
+            <div class="form-group"><label>Serial number</label><input type="text" id="mvMvSerial" autocomplete="off" /></div>
+          </div>
+          <label id="mvMvDownWrap" class="check-item" style="margin-top:10px;">
+            <input type="checkbox" id="mvMvDown" checked />
+            <span>Mark the hall as <strong>Down / Awaiting Parts</strong> in the registry</span>
+          </label>
+        </div>
+
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>Notes</label>
+          <textarea id="mvNotes" rows="2" placeholder="Reference number, condition of the unit, delivery details..."></textarea>
+        </div>
+        <div id="mvPreview" style="font-size:12px;line-height:1.7;color:var(--muted);margin-bottom:14px;"></div>
+        <button type="submit" class="btn-primary">Save Movement</button>
+      </form>
+    </div>
 
     <div class="card">
       <div class="section-title">
-        <span>Inter-Branch Asset Swap & Replacement History</span>
+        <span>Movement Records</span>
+        <button class="btn-secondary btn-sm" type="button" onclick="exportMovementsCSV()">Download CSV</button>
+      </div>
+      <div class="filters">
+        <input type="text" id="mvSearch" placeholder="Search serial, model, hall, branch, notes..." oninput="renderMovements()" style="min-width:260px;" />
+        <select id="mvBranchFilter" onchange="renderMovements()"></select>
+        <select id="mvTypeFilter" onchange="renderMovements()">
+          <option value="ALL">All Movement Types</option>
+          <option>Exchange between halls</option>
+          <option>Install / Replacement</option>
+          <option>Removed from hall</option>
+          <option>Move / Transfer</option>
+          <option>Replacement (legacy)</option>
+        </select>
+        <label class="check-item" style="padding:6px 10px;"><input type="checkbox" id="mvInterOnly" onchange="renderMovements()" /><span>Inter-branch only</span></label>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Transfer ID</th>
-              <th>Asset ID</th>
-              <th>Origin / Source</th>
-              <th>Destination Hall</th>
-              <th>Transfer Notes</th>
+              <th>Ref</th><th>Date</th><th>Asset</th><th>From</th><th>To</th><th>Type</th><th>Reason / Notes</th><th>By</th>
             </tr>
           </thead>
-          <tbody id="transferBody"></tbody>
+          <tbody id="mvBody"></tbody>
         </table>
       </div>
+      <div id="mvCount" style="font-size:12px;color:var(--muted);margin-top:8px;"></div>
     </div>
   </section>
 </main>
@@ -430,7 +541,6 @@
 const INITIAL_BRANCHES = [];
 const RAW_SCREENS = [];
 const INITIAL_LOGS = [];
-const TRANSFERS = [];
 
 const CHECKLISTS = {
   Laser: ["Air Intake Filters Cleaned", "Laser Phosphor Cooling & Chiller Checked", "Optical Port Window Dusted", "IMB/Server RAID Storage Health Checked", "DCI 14.0 fL & Color Test Pattern Verified"],
@@ -447,7 +557,7 @@ const SWAP_FIELDS = {
 };
 const SWAP_LABEL = { projector: "Projector", server: "Media server", lamp: "Lamp / light source", other: "Part" };
 
-let state = { branches: [], screens: [], logs: [] };
+let state = { branches: [], screens: [], logs: [], movements: [] };
 
 function buildInitialScreens() {
   return RAW_SCREENS.map(r => {
@@ -490,7 +600,8 @@ function setPill(text, mode) {
 function loadState() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) {}
-  state = (saved && saved.screens) ? saved : { branches: [], screens: [], logs: [] };
+  state = (saved && saved.screens) ? saved : { branches: [], screens: [], logs: [], movements: [] };
+  if (!state.movements) state.movements = [];
 }
 
 function saveState() {
@@ -515,10 +626,15 @@ async function apiPost(action, data) {
   return r.json();
 }
 
-function pushOp(action, data, tempId) {
+function legacyToMovement(t) {
+  return { id: t.id, date: "", assetType: "Projector + Media server", make: "", model: "", serial: "", fromBranch: "", fromLocation: t.from,
+    toBranch: "", toLocation: t.to, moveType: "Replacement (legacy)", reason: "Replacement", tech: "", notes: `${t.notes || ""} | Asset ref: ${t.asset}` };
+}
+
+function pushOp(action, data, tempId, opts) {
   if (!API_URL) { setPill("Local only (no sheet linked)", "warn"); return; }
   const q = getQueue();
-  q.push({ action, data, tempIds: [].concat(tempId || []) });
+  q.push({ action, data, tempIds: [].concat(tempId || []), resync: !!(opts && opts.resync) });
   setQueue(q);
   flushQueue();
 }
@@ -526,6 +642,7 @@ function pushOp(action, data, tempId) {
 async function flushQueue() {
   if (!API_URL || flushing) return;
   flushing = true;
+  let needResync = false;
   try {
     let q = getQueue();
     while (q.length) {
@@ -543,10 +660,12 @@ async function flushQueue() {
         });
         saveState(); renderLogs();
       }
+      if (op.resync) needResync = true;
       q = getQueue(); q.shift(); setQueue(q); // re-read: new changes may have been queued meanwhile
     }
     setPill("Synced with Google Sheets", "ok");
   } finally { flushing = false; }
+  if (needResync) syncFromSheet(false);
 }
 
 async function syncFromSheet(full) {
@@ -568,7 +687,11 @@ async function syncFromSheet(full) {
       notes: String(l.notes || "-"),
       checklist: String(l.checklist || "").split(" | ").filter(Boolean)
     }));
-    TRANSFERS.length = 0; j.transfers.forEach(t => TRANSFERS.push(t));
+    state.movements = (j.movements || (j.transfers || []).map(legacyToMovement)).map(m => Object.assign({}, m, {
+      date: String(m.date || ""), serial: String(m.serial || ""), make: String(m.make || ""), model: String(m.model || ""),
+      notes: String(m.notes || ""), reason: String(m.reason || ""), tech: String(m.tech || ""),
+      fromBranch: String(m.fromBranch || ""), toBranch: String(m.toBranch || "")
+    }));
     saveState();
     if (full) initDropdowns();
     renderAll();
@@ -613,7 +736,7 @@ function initDropdowns() {
   state.screens.forEach(s => {
     fp.innerHTML += `<option value="${s.prjId}">${s.prjId} | ${s.prjMake} ${s.prjModel} (${s.hallId})</option>`;
   });
-  document.getElementById("fDate").valueAsDate = new Date();
+  document.getElementById("fDate").value = todayStr();
   onProjectorSelect();
   restoreDraft();
 }
@@ -916,7 +1039,7 @@ function restoreDraft() {
 function clearDraft() {
   localStorage.removeItem("10star_cmms_draft");
   document.getElementById("mntForm").reset();
-  document.getElementById("fDate").valueAsDate = new Date();
+  document.getElementById("fDate").value = todayStr();
   onProjectorSelect();
   showToast("Draft cleared");
 }
@@ -972,16 +1095,16 @@ function submitSwap(a, hoursInput, checked) {
   state.logs.unshift(logB);
 
   if (group === "projector" || group === "server") {
-    const kind = SWAP_LABEL[group];
-    const d = `${group === "projector" ? A0.prjMake + " " + A0.prjModel + " S/N " + A0.prjSerial : A0.srvMake + " " + A0.srvModel + " S/N " + A0.srvSerial}`;
-    const e2 = `${group === "projector" ? B0.prjMake + " " + B0.prjModel + " S/N " + B0.prjSerial : B0.srvMake + " " + B0.srvModel + " S/N " + B0.srvSerial}`;
-    TRANSFERS.push({ id: `TRF-${String(TRANSFERS.length + 1).padStart(3, "0")}`, asset: `${kind} ${d}`, from: A0.hallId, to: B0.hallId, notes: `Parts swap ${date} | ${tech}` });
-    TRANSFERS.push({ id: `TRF-${String(TRANSFERS.length + 1).padStart(3, "0")}`, asset: `${kind} ${e2}`, from: B0.hallId, to: A0.hallId, notes: `Parts swap ${date} | ${tech}` });
+    const label = group === "projector" ? "Projector" : "Media server";
+    const unitOf = (x) => group === "projector" ? { make: x.prjMake, model: x.prjModel, serial: x.prjSerial } : { make: x.srvMake, model: x.srvModel, serial: x.srvSerial };
+    const base = { date, assetType: label, moveType: "Exchange between halls", reason: "Parts swap", tech, notes: userNotes };
+    state.movements.push(Object.assign({ id: tmpMoveId("a") }, base, unitOf(A0), { fromBranch: A0.branch, fromLocation: A0.hallId, toBranch: B0.branch, toLocation: B0.hallId }));
+    state.movements.push(Object.assign({ id: tmpMoveId("b") }, base, unitOf(B0), { fromBranch: B0.branch, fromLocation: B0.hallId, toBranch: A0.branch, toLocation: A0.hallId }));
   }
 
   saveState();
   if (Object.keys(serialFields).length) pushOp("updateScreen", { prjId: A0.prjId, fields: serialFields });
-  pushOp("swap", { group, a: A0.prjId, b: B0.prjId, hoursA: hoursInput, statusA: status, date, tech, logs: [logA, logB] }, [logA.id, logB.id]);
+  pushOp("swap", { group, a: A0.prjId, b: B0.prjId, hoursA: hoursInput, statusA: status, date, tech, reason: "Parts swap", moveNotes: userNotes, logs: [logA, logB] }, [logA.id, logB.id], { resync: true });
 
   localStorage.removeItem("10star_cmms_draft");
   refreshProjectorOptions();
@@ -993,7 +1116,7 @@ function submitSwap(a, hoursInput, checked) {
 
 function initSwapFormReset() {
   document.getElementById("mntForm").reset();
-  document.getElementById("fDate").valueAsDate = new Date();
+  document.getElementById("fDate").value = todayStr();
   onProjectorSelect();
 }
 
@@ -1074,7 +1197,7 @@ function renderLogs() {
 function renderKdmPreview() {
   const code = document.getElementById("kdmBranchSelect").value;
   const b = state.branches.find(x => x.code === code);
-  if (!b) { document.getElementById("kdmBranchMeta").innerHTML = ""; document.getElementById("kdmPreviewBody").innerHTML = ""; document.getElementById("transferBody").innerHTML = ""; return; }
+  if (!b) { document.getElementById("kdmBranchMeta").innerHTML = ""; document.getElementById("kdmPreviewBody").innerHTML = ""; return; }
   const halls = state.screens.filter(s => s.branch === code);
 
   document.getElementById("kdmBranchMeta").innerHTML = `
@@ -1092,16 +1215,6 @@ function renderKdmPreview() {
       <td>${s.prjMake} ${s.prjModel}</td>
       <td>${esc(s.prjSerial)}</td>
       <td>7.1 • ${s.seats} Seats • ${s.ratio} • HFR: Yes</td>
-    </tr>
-  `).join("");
-
-  document.getElementById("transferBody").innerHTML = TRANSFERS.map(t => `
-    <tr>
-      <td><strong>${esc(t.id)}</strong></td>
-      <td>${esc(t.asset)}</td>
-      <td><span class="badge badge-warn">${esc(t.from)}</span></td>
-      <td><strong>${esc(t.to)}</strong></td>
-      <td>${esc(t.notes)}</td>
     </tr>
   `).join("");
 }
@@ -1189,14 +1302,348 @@ function showToast(msg) {
   setTimeout(() => { t.style.display = "none"; }, 2800);
 }
 
+
+// =====================================================================
+// TAB 6: ASSET MOVEMENT
+// =====================================================================
+const MV_PLACES = ["Vendor Stock", "Repair Vendor / Service Centre", "Scrapped / Disposed"];
+const INSTALL_MAP = {
+  projector: { make: "prjMake", model: "prjModel", serial: "prjSerial", fw: "prjFw", lightType: "lightType", ratedHrs: "ratedHrs", runtimeHrs: "runtimeHrs" },
+  server: { make: "srvMake", model: "srvModel", serial: "srvSerial", fw: "srvFw" }
+};
+let mvPrefillKey = "";
+
+function todayStr() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function val(id) { const el = document.getElementById(id); return el ? String(el.value || "") : ""; }
+function tmpMoveId(sfx) { return `TMP-MOV-${Date.now()}${sfx || ""}`; }
+function branchName(code) { const b = state.branches.find(x => x.code === code); return b ? b.name : code; }
+function isInterBranch(m) { return !!(m.fromBranch && m.toBranch && m.fromBranch !== m.toBranch); }
+function assetLabel(g) { return g === "projector" ? "Projector" : g === "server" ? "Media server" : "Other equipment"; }
+
+function hallOptionsHtml(prefix) {
+  return state.branches.map(b => {
+    const halls = state.screens.filter(x => x.branch === b.code);
+    if (!halls.length) return "";
+    return `<optgroup label="${esc(b.code)} — ${esc(b.name)}">` +
+      halls.map(x => `<option value="${esc(prefix || "")}${esc(x.prjId)}">${esc(x.hallId)} | ${esc(x.prjMake)} ${esc(x.prjModel)} • ${esc(x.srvMake)} ${esc(x.srvModel)}</option>`).join("") + `</optgroup>`;
+  }).join("");
+}
+
+function placeOptionsHtml() {
+  const stores = state.branches.map(b => `<option value="store:${esc(b.code)}">Storage — ${esc(b.code)} ${esc(b.name)}</option>`).join("");
+  const ext = MV_PLACES.map(p => `<option value="ext:${esc(p)}">${esc(p)}</option>`).join("");
+  return `<optgroup label="Storage / spare room">${stores}</optgroup><optgroup label="Vendors & disposal">${ext}</optgroup><option value="other">Other (type below)…</option>`;
+}
+
+function buildLoc(wrapId, id, label, withHalls) {
+  const w = document.getElementById(wrapId);
+  if (!w) return;
+  const prev = { v: val(id), t: val(id + "Txt"), b: val(id + "Br") };
+  const brOpts = `<option value="">Branch (if known)</option>` + state.branches.map(b => `<option value="${esc(b.code)}">${esc(b.code)} — ${esc(b.name)}</option>`).join("");
+  w.innerHTML = `<label>${label}</label>
+    <select id="${id}" onchange="onLocChange('${id}')">${withHalls ? `<optgroup label="Halls (unit leaves this hall)">${hallOptionsHtml("hall:")}</optgroup>` : ""}${placeOptionsHtml()}</select>
+    <input type="text" id="${id}Txt" placeholder="Type the place / hall name" style="display:none;margin-top:6px;" oninput="onMoveChange()" />
+    <select id="${id}Br" style="display:none;margin-top:6px;" onchange="onMoveChange()">${brOpts}</select>`;
+  const sel = document.getElementById(id);
+  if (prev.v && [...sel.options].some(o => o.value === prev.v)) sel.value = prev.v;
+  document.getElementById(id + "Txt").value = prev.t;
+  const br = document.getElementById(id + "Br");
+  if (prev.b && [...br.options].some(o => o.value === prev.b)) br.value = prev.b;
+  onLocChange(id, true);
+}
+
+function onLocChange(id, quiet) {
+  const other = val(id) === "other";
+  document.getElementById(id + "Txt").style.display = other ? "" : "none";
+  document.getElementById(id + "Br").style.display = other ? "" : "none";
+  if (!quiet) onMoveChange();
+}
+
+function resolveLoc(id) {
+  const v = val(id);
+  if (v.startsWith("hall:")) {
+    const x = state.screens.find(y => y.prjId === v.slice(5));
+    return x ? { branch: x.branch, location: x.hallId, prjId: x.prjId } : null;
+  }
+  if (v.startsWith("store:")) { const c = v.slice(6); return { branch: c, location: `Storage – ${c}` }; }
+  if (v.startsWith("ext:")) return { branch: "", location: v.slice(4) };
+  if (v === "other") { const t = val(id + "Txt").trim(); return t ? { branch: val(id + "Br"), location: t } : null; }
+  return null;
+}
+
+function refreshMovementOptions() {
+  if (!document.getElementById("mvHallA")) return;
+  ["mvHallA", "mvHallB", "mvHall"].forEach(id => {
+    const el = document.getElementById(id);
+    const cur = el.value;
+    el.innerHTML = hallOptionsHtml("");
+    if (cur && [...el.options].some(o => o.value === cur)) el.value = cur;
+  });
+  const hb = document.getElementById("mvHallB"), ha = document.getElementById("mvHallA");
+  if (hb.value === ha.value && hb.options.length > 1) hb.selectedIndex = (hb.selectedIndex + 1) % hb.options.length;
+
+  buildLoc("mvInFromWrap", "mvInFrom", "New unit comes from *", false);
+  buildLoc("mvOldToWrap", "mvOldTo", "Old unit goes to *", false);
+  buildLoc("mvMvFromWrap", "mvMvFrom", "From *", true);
+  buildLoc("mvMvToWrap", "mvMvTo", "To *", false);
+
+  const bf = document.getElementById("mvBranchFilter");
+  const cur = bf.value || "ALL";
+  bf.innerHTML = `<option value="ALL">All Branches</option>` + state.branches.map(b => `<option value="${esc(b.code)}">${esc(b.code)} — ${esc(b.name)}</option>`).join("");
+  if ([...bf.options].some(o => o.value === cur)) bf.value = cur;
+
+  if (!val("mvDate")) document.getElementById("mvDate").value = todayStr();
+  onMoveTypeChange(true);
+  prefillInstall(true);
+  onMoveChange();
+}
+
+function onMoveTypeChange(quiet) {
+  const t = val("mvType");
+  document.getElementById("mvExchange").style.display = t === "exchange" ? "grid" : "none";
+  document.getElementById("mvInstall").style.display = t === "install" ? "block" : "none";
+  document.getElementById("mvMove").style.display = t === "move" ? "block" : "none";
+  document.getElementById("mvAssetOther").disabled = t !== "move";
+  if (t !== "move" && val("mvAsset") === "other") document.getElementById("mvAsset").value = "projector";
+  applyAssetVisibility();
+  if (t === "install") prefillInstall(true);
+  if (!quiet) onMoveChange();
+}
+
+function applyAssetVisibility() {
+  const isPrj = val("mvAsset") === "projector";
+  document.querySelectorAll(".mv-prj").forEach(el => { el.style.display = isPrj ? "" : "none"; });
+}
+
+function prefillInstall(onlyIfChanged) {
+  const x = state.screens.find(y => y.prjId === val("mvHall"));
+  if (!x) return;
+  const g = val("mvAsset") === "server" ? "server" : "projector";
+  const key = x.prjId + "|" + g;
+  if (onlyIfChanged && key === mvPrefillKey) return;
+  mvPrefillKey = key;
+  const set = (id, v) => { document.getElementById(id).value = (v === undefined || v === null) ? "" : v; };
+  if (g === "projector") {
+    set("mvNewMake", x.prjMake); set("mvNewModel", x.prjModel); set("mvNewSerial", ""); set("mvNewFw", x.prjFw);
+    set("mvNewLight", x.lightType); set("mvNewRated", x.ratedHrs); set("mvNewHours", 0);
+  } else {
+    set("mvNewMake", x.srvMake); set("mvNewModel", x.srvModel); set("mvNewSerial", ""); set("mvNewFw", x.srvFw);
+  }
+  onMoveChange();
+}
+
+function onMoveChange(assetChanged) {
+  if (assetChanged) { applyAssetVisibility(); if (val("mvType") === "install") prefillInstall(); }
+  if (val("mvType") === "move") {
+    const f = resolveLoc("mvMvFrom");
+    const fromHall = !!(f && f.prjId);
+    document.getElementById("mvMvManual").style.display = fromHall ? "none" : "grid";
+    document.getElementById("mvMvDownWrap").style.display = fromHall ? "" : "none";
+  }
+  const pv = document.getElementById("mvPreview");
+  if (pv) pv.innerHTML = describeMovement();
+}
+
+function interBadge(on) { return on ? ` <span class="badge badge-info">Inter-branch</span>` : ""; }
+
+function describeMovement() {
+  const t = val("mvType"), g = val("mvAsset");
+  if (!state.screens.length) return "";
+  if (t === "exchange") {
+    const a = state.screens.find(x => x.prjId === val("mvHallA")), b = state.screens.find(x => x.prjId === val("mvHallB"));
+    if (!a || !b) return "";
+    if (a.prjId === b.prjId) return "Pick two different halls.";
+    return `<strong>${esc(a.hallId)}</strong> will receive: ${esc(describeUnit(b, g))}<br><strong>${esc(b.hallId)}</strong> will receive: ${esc(describeUnit(a, g))}${interBadge(a.branch !== b.branch)}<br>The registry is updated for both halls when you save.`;
+  }
+  if (t === "install") {
+    const x = state.screens.find(y => y.prjId === val("mvHall"));
+    if (!x) return "";
+    const from = resolveLoc("mvInFrom"), oldTo = resolveLoc("mvOldTo");
+    const serial = val("mvNewSerial").trim();
+    const oldSerial = g === "projector" ? x.prjSerial : x.srvSerial;
+    const same = serial && serial.toLowerCase() === String(oldSerial).trim().toLowerCase();
+    let h = `<strong>${esc(x.hallId)}</strong> will show: ${esc((val("mvNewMake") + " " + val("mvNewModel")).trim())}, S/N ${esc(serial || "(enter serial)")} (registry updated)`;
+    h += interBadge(from && from.branch && from.branch !== x.branch);
+    if (same) h += `<br>Same serial as the unit already in this hall — treated as that unit returning, so no "removed" record is added.`;
+    else if (oldTo) h += `<br>Old unit (${esc(describeUnit(x, g))}) goes to <strong>${esc(oldTo.location)}</strong>${interBadge(oldTo.branch && oldTo.branch !== x.branch)}`;
+    return h;
+  }
+  const f = resolveLoc("mvMvFrom"), to = resolveLoc("mvMvTo");
+  if (!f || !to) return "";
+  let h = `From <strong>${esc(f.location)}</strong> to <strong>${esc(to.location)}</strong>${interBadge(f.branch && to.branch && f.branch !== to.branch)}<br>`;
+  if (f.prjId) h += document.getElementById("mvMvDown").checked ? `The hall is marked <strong>Down / Awaiting Parts</strong> in the registry. Use "Install" later when a unit goes back in.` : `Registry is not changed.`;
+  else h += `Logged only — the registry is not changed.`;
+  return h;
+}
+
+function addLocalMovement(m) { state.movements.push(Object.assign({ loggedAt: "" }, m)); }
+
+function afterMovementSaved(msg) {
+  saveState();
+  const t = val("mvType");
+  document.getElementById("mvForm").reset();
+  document.getElementById("mvType").value = t;
+  document.getElementById("mvDate").value = todayStr();
+  mvPrefillKey = "";
+  renderAll();
+  showToast(msg);
+}
+
+function submitMovement(e) {
+  e.preventDefault();
+  const type = val("mvType"), g = val("mvAsset");
+  const c = { date: val("mvDate"), tech: val("mvTech").trim(), reason: val("mvReason"), notes: val("mvNotes").trim() };
+  if (type === "exchange") return doExchange(g, c);
+  if (type === "install") return doInstall(g, c);
+  return doMove(g, c);
+}
+
+function doExchange(g, c) {
+  const a = state.screens.find(x => x.prjId === val("mvHallA")), b = state.screens.find(x => x.prjId === val("mvHallB"));
+  if (!a || !b || a.prjId === b.prjId) { alert("Select two different halls."); return; }
+  if (!confirm(`${assetLabel(g)} exchange\n\n${a.hallId} receives: ${describeUnit(b, g)}\n${b.hallId} receives: ${describeUnit(a, g)}\n\nThis updates the registry for both halls. Continue?`)) return;
+  const A0 = Object.assign({}, a), B0 = Object.assign({}, b);
+  SWAP_FIELDS[g].forEach(f => { const t = a[f]; a[f] = b[f]; b[f] = t; });
+  const unitOf = (x) => g === "projector" ? { make: x.prjMake, model: x.prjModel, serial: x.prjSerial } : { make: x.srvMake, model: x.srvModel, serial: x.srvSerial };
+  const base = { date: c.date, assetType: assetLabel(g), moveType: "Exchange between halls", reason: c.reason, tech: c.tech, notes: c.notes };
+  addLocalMovement(Object.assign({ id: tmpMoveId("a") }, base, unitOf(A0), { fromBranch: A0.branch, fromLocation: A0.hallId, toBranch: B0.branch, toLocation: B0.hallId }));
+  addLocalMovement(Object.assign({ id: tmpMoveId("b") }, base, unitOf(B0), { fromBranch: B0.branch, fromLocation: B0.hallId, toBranch: A0.branch, toLocation: A0.hallId }));
+  pushOp("swap", { group: g, a: A0.prjId, b: B0.prjId, date: c.date, tech: c.tech, reason: c.reason, moveNotes: c.notes, logs: [] }, [], { resync: true });
+  afterMovementSaved(`Exchange saved. Registry updated for ${A0.hallId} and ${B0.hallId}.`);
+}
+
+function doInstall(g, c) {
+  const x = state.screens.find(y => y.prjId === val("mvHall"));
+  const from = resolveLoc("mvInFrom"), oldTo = resolveLoc("mvOldTo");
+  const serial = val("mvNewSerial").trim();
+  if (!x) { alert("Select the hall."); return; }
+  if (!from) { alert("Choose where the new unit comes from (type the place if you pick Other)."); return; }
+  if (!oldTo) { alert("Choose where the old unit goes to (type the place if you pick Other)."); return; }
+  if (!serial) { alert("Enter the serial number of the new unit."); return; }
+  const map = INSTALL_MAP[g];
+  const unit = { make: val("mvNewMake").trim(), model: val("mvNewModel").trim(), serial, fw: val("mvNewFw").trim() };
+  if (g === "projector") {
+    unit.lightType = val("mvNewLight");
+    unit.ratedHrs = val("mvNewRated") === "" ? "" : Number(val("mvNewRated"));
+    unit.runtimeHrs = val("mvNewHours") === "" ? 0 : Number(val("mvNewHours"));
+  }
+  const old = {};
+  Object.keys(map).forEach(k => { old[k] = x[map[k]]; });
+  const same = String(old.serial).trim().toLowerCase() === serial.toLowerCase();
+  if (!confirm(`Install in ${x.hallId}\n\nNew unit: ${unit.make} ${unit.model}, S/N ${serial}\nFrom: ${from.location}\n` +
+      (same ? `Same serial as the current unit (returning unit).` : `Old unit (${old.make} ${old.model}, S/N ${old.serial}) goes to: ${oldTo.location}`) +
+      `\n\nThis updates the registry for ${x.hallId}. Continue?`)) return;
+  Object.keys(map).forEach(k => { if (unit[k] !== undefined && unit[k] !== "") x[map[k]] = unit[k]; });
+  const common = { date: c.date, assetType: assetLabel(g), reason: c.reason, tech: c.tech, notes: c.notes };
+  addLocalMovement(Object.assign({ id: tmpMoveId("i") }, common, { make: unit.make, model: unit.model, serial, fromBranch: from.branch, fromLocation: from.location, toBranch: x.branch, toLocation: x.hallId, moveType: "Install / Replacement" }));
+  if (!same) addLocalMovement(Object.assign({ id: tmpMoveId("r") }, common, { make: old.make, model: old.model, serial: old.serial, fromBranch: x.branch, fromLocation: x.hallId, toBranch: oldTo.branch, toLocation: oldTo.location, moveType: "Removed from hall" }));
+  pushOp("install", { prjId: x.prjId, group: g, unit, from: { branch: from.branch, location: from.location }, oldTo: { branch: oldTo.branch, location: oldTo.location }, date: c.date, tech: c.tech, reason: c.reason, notes: c.notes }, [], { resync: true });
+  afterMovementSaved(`Installed in ${x.hallId}. Registry updated.`);
+}
+
+function doMove(g, c) {
+  const from = resolveLoc("mvMvFrom"), to = resolveLoc("mvMvTo");
+  if (!from) { alert("Choose where the unit is moving from (type the place if you pick Other)."); return; }
+  if (!to) { alert("Choose where the unit is moving to (type the place if you pick Other)."); return; }
+  if (from.location === to.location) { alert("From and To are the same place."); return; }
+  let make, model, serial, fromPrjId = "";
+  const mk = { date: c.date, assetType: assetLabel(g), reason: c.reason, tech: c.tech, notes: c.notes, moveType: "Move / Transfer" };
+  if (from.prjId) {
+    if (g === "other") { alert("Choose Projector or Media server when a unit leaves a hall."); return; }
+    const x = state.screens.find(y => y.prjId === from.prjId);
+    const map = INSTALL_MAP[g];
+    make = x[map.make]; model = x[map.model]; serial = x[map.serial]; fromPrjId = x.prjId;
+    if (document.getElementById("mvMvDown").checked) x.status = "Down / Awaiting Parts";
+  } else {
+    make = val("mvMvMake").trim(); model = val("mvMvModel").trim(); serial = val("mvMvSerial").trim();
+    if (!serial && !model) { alert("Enter the model / description or the serial number of the unit."); return; }
+  }
+  addLocalMovement(Object.assign({ id: tmpMoveId("m") }, mk, { make, model, serial, fromBranch: from.branch, fromLocation: from.location, toBranch: to.branch, toLocation: to.location }));
+  pushOp("move", { group: g, assetType: assetLabel(g), make, model, serial, fromPrjId, from: { branch: from.branch, location: from.location }, to: { branch: to.branch, location: to.location },
+    markDown: !!(fromPrjId && document.getElementById("mvMvDown").checked), date: c.date, tech: c.tech, reason: c.reason, notes: c.notes }, [], { resync: true });
+  afterMovementSaved(`Movement saved: ${from.location} → ${to.location}`);
+}
+
+function filteredMovements() {
+  const q = val("mvSearch").toLowerCase().trim();
+  const bf = val("mvBranchFilter") || "ALL", tf = val("mvTypeFilter") || "ALL";
+  const inter = document.getElementById("mvInterOnly") && document.getElementById("mvInterOnly").checked;
+  return state.movements.slice()
+    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || String(b.id).localeCompare(String(a.id)))
+    .filter(m => {
+      if (bf !== "ALL" && m.fromBranch !== bf && m.toBranch !== bf) return false;
+      if (tf !== "ALL" && m.moveType !== tf) return false;
+      if (inter && !isInterBranch(m)) return false;
+      if (q) {
+        const hay = [m.id, m.date, m.assetType, m.make, m.model, m.serial, m.fromBranch, m.fromLocation, m.toBranch, m.toLocation,
+          branchName(m.fromBranch), branchName(m.toBranch), m.moveType, m.reason, m.tech, m.notes].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+}
+
+function locCell(branch, loc) {
+  return `<strong>${esc(loc)}</strong>` + (branch ? `<br><span style="font-size:11px;color:var(--muted);">${esc(branchName(branch))}</span>` : "");
+}
+
+function renderMovements() {
+  const body = document.getElementById("mvBody");
+  if (!body) return;
+  const all = state.movements;
+  const month = todayStr().slice(0, 7);
+  const last = all.map(m => m.date).filter(Boolean).sort().pop();
+  document.getElementById("mvKpi").innerHTML = `
+    <div class="card"><div class="kpi-label">Total Movements</div><div class="kpi-val">${all.length}</div><div class="kpi-sub">All recorded asset movements</div></div>
+    <div class="card"><div class="kpi-label">Inter-Branch</div><div class="kpi-val" style="color:var(--blue);">${all.filter(isInterBranch).length}</div><div class="kpi-sub">Moved between different branches</div></div>
+    <div class="card"><div class="kpi-label">This Month</div><div class="kpi-val" style="color:var(--green);">${all.filter(m => String(m.date || "").startsWith(month)).length}</div><div class="kpi-sub">${esc(month)}</div></div>
+    <div class="card"><div class="kpi-label">Latest Movement</div><div class="kpi-val" style="font-size:22px;">${esc(last || "-")}</div><div class="kpi-sub">Most recent recorded date</div></div>`;
+
+  const list = filteredMovements();
+  const typeBadge = { "Exchange between halls": "badge-warn", "Install / Replacement": "badge-ok", "Removed from hall": "badge-danger" };
+  body.innerHTML = list.map(m => `
+    <tr>
+      <td><strong>${esc(m.id)}</strong></td>
+      <td>${esc(m.date) || "-"}</td>
+      <td><strong>${esc(m.assetType)}</strong><br><span style="font-size:11px;color:var(--muted);">${esc((m.make + " " + m.model).trim())}</span>
+        ${m.serial ? `<br><a href="#" data-s="${esc(m.serial)}" onclick="mvSearchSerial(this.dataset.s);return false;" style="font-size:11px;color:var(--blue);">S/N: ${esc(m.serial)}</a>` : ""}</td>
+      <td>${locCell(m.fromBranch, m.fromLocation)}</td>
+      <td>${locCell(m.toBranch, m.toLocation)}</td>
+      <td><span class="badge ${typeBadge[m.moveType] || "badge-info"}">${esc(m.moveType)}</span>${isInterBranch(m) ? `<br><span class="badge badge-info" style="margin-top:4px;">Inter-branch</span>` : ""}</td>
+      <td style="max-width:300px;font-size:12px;">${esc(m.reason)}${m.reason && m.notes ? "<br>" : ""}<span style="color:var(--muted);">${esc(m.notes)}</span></td>
+      <td>${esc(m.tech) || "-"}</td>
+    </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No movements found.</td></tr>`;
+  document.getElementById("mvCount").textContent = `Showing ${list.length} of ${all.length} records`;
+}
+
+function mvSearchSerial(sn) {
+  document.getElementById("mvSearch").value = sn;
+  renderMovements();
+}
+
+function exportMovementsCSV() {
+  const q = v => `"${String(v === undefined || v === null ? "" : v).replace(/"/g, '""')}"`;
+  let csv = "Ref,Date,Asset,Make,Model,Serial,From Branch,From Location,To Branch,To Location,Inter-Branch,Type,Reason,Notes,By\n";
+  filteredMovements().forEach(m => {
+    csv += [m.id, m.date, m.assetType, m.make, m.model, m.serial, m.fromBranch, m.fromLocation, m.toBranch, m.toLocation,
+      isInterBranch(m) ? "Yes" : "No", m.moveType, m.reason, m.notes, m.tech].map(q).join(",") + "\n";
+  });
+  triggerDownload(csv, "10Star_Asset_Movements.csv");
+}
+
 function renderAll() {
   refreshProjectorOptions();
+  refreshMovementOptions();
   const rt = document.querySelector('[data-tab="registry"]');
   if (rt) rt.textContent = `2. Projector & IMB Registry (${state.screens.length})`;
   renderDashboard();
   renderRegistry();
   renderLogs();
   renderKdmPreview();
+  renderMovements();
 }
 
 loadState();
