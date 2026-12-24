@@ -64,12 +64,22 @@ This is needed once per phone or PC. The browser remembers it afterwards.
 | Tab | What it does |
 |-----|--------------|
 | 1. Fleet Overview | Branch cards, lamp alerts (85%+ of rated life), missing serial numbers |
-| 2. Projector & IMB Registry | Searchable list of every screen, with Log PM and Edit S/N buttons |
+| 2. Projector & IMB Registry | Searchable list of every screen, with Log PM, Edit S/N and **Edit Details** buttons, plus **+ Add Screen** (see below) |
 | 3. Log Booth Maintenance | Form for service records. A *Lamp Replacement* resets runtime hours to 0 |
 | 3b. Parts Swapping (category in the form) | Exchange a projector, media server or lamp hours between two halls. The registry updates for both halls automatically |
 | 4. Service History | All submitted records, with CSV download |
 | 5. Studio KDM Export | Download a branch KDM sheet and update the branch KDM email |
 | 6. Asset Movement | Record and list every projector / media server movement between halls, branches, storage and vendors (see below) |
+
+## Editing the fleet (tab 2)
+
+You do not need to open the Google Sheet to change the `Screens` tab.
+
+- **Edit Details** (on each row): change seats, ratio, install date, status, notes, and the projector and media server make, model, serial, firmware, light source, rated hours and runtime hours. Only the fields you change are saved.
+- **+ Add Screen**: pick the branch and screen number (the next free number is suggested). The hall, projector and server IDs are created automatically, for example `BKT-H06`, `PRJ-BKT-H06`, `SRV-BKT-H06`.
+- Branch, screen number and IDs can not be changed after a screen is created, because service history and movements are linked to them.
+- Screens can not be deleted from the portal. To retire a hall, set its status to *Down / Awaiting Parts* and add a note, or delete the row in the sheet by hand if you are sure.
+- To exchange units between halls use **Asset Movement**, and for a lamp change or service use **Log Booth Maintenance**, so the history is kept.
 
 ## Asset Movement (tab 6)
 

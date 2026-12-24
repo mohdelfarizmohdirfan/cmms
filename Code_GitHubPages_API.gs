@@ -5,12 +5,21 @@
  * Set ACCESS_KEY to a secret word; the same word is entered in the portal ("Set Sheet Link").
  *
  * Actions: addLog, updateScreen, updateBranch, swap (exchange between two halls),
- *          install (new/spare unit installed in a hall), move (unit leaves a hall / moves between places)
+ *          install (new/spare unit installed in a hall), move (unit leaves a hall / moves between places),
+ *          editScreen / addScreen (edit or add a row of the Screens tab from the portal)
  */
 const ACCESS_KEY = 'CHANGE-ME';
 
 const SCREEN_EDITABLE = ['prjSerial', 'prjFw', 'srvSerial', 'srvFw', 'status', 'runtimeHrs', 'notes'];
 const BRANCH_EDITABLE = ['kdmEmail', 'contact', 'phone', 'email'];
+
+// Fleet editing (Screens tab). IDs, branch and screen number can not be changed after a screen is created.
+const FLEET_EDITABLE = ['srvMake', 'srvModel', 'srvSerial', 'srvFw', 'prjMake', 'prjModel', 'prjSerial', 'prjFw',
+  'lightType', 'ratedHrs', 'runtimeHrs', 'seats', 'ratio', 'installDate', 'notes', 'status'];
+const TEXT_FIELDS = ['srvSerial', 'srvFw', 'prjSerial', 'prjFw', 'installDate', 'notes', 'ratio'];
+const NUM_FIELDS = ['ratedHrs', 'runtimeHrs', 'seats', 'screenNum'];
+const LIGHT_TYPES = ['Laser', 'Xenon', 'Dual'];
+const STATUSES = ['Active', 'Needs Attention', 'Down / Awaiting Parts'];
 
 // Columns of the Screens tab that move between two halls in a Parts Swap
 const SWAP_FIELDS = {
@@ -43,6 +52,8 @@ function doPost(e) {
     if (body.action === 'swap') return json_(swap_(d));
     if (body.action === 'install') return json_(install_(d));
     if (body.action === 'move') return json_(move_(d));
+    if (body.action === 'editScreen') return json_(editScreen_(d));
+    if (body.action === 'addScreen') return json_(addScreen_(d));
     return json_({ ok: false, error: 'Unknown action' });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -227,7 +238,70 @@ function findScreenRow_(prjId) {
 function cell_(f, field) { return f.row[f.headers.indexOf(field)]; }
 function setCell_(f, field, value) {
   const c = f.headers.indexOf(field);
-  if (c >= 0) { f.sh.getRange(f.r + 1, c + 1).setValue(value); f.row[c] = value; }
+  if (c >= 0) { writeCell_(f.sh, f.r + 1, c + 1, field, value); f.row[c] = value; }
+}
+
+// Serial numbers, firmware, dates and notes are always stored as text so Sheets never turns them into numbers or dates.
+function writeCell_(sh, row, col, field, value) {
+  const range = sh.getRange(row, col);
+  if (TEXT_FIELDS.indexOf(field) >= 0) range.setNumberFormat('@').setValue(String(value));
+  else range.setValue(value);
+}
+
+function fleetError_(f, requireAll) {
+  const keys = Object.keys(f || {});
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i], v = f[k];
+    if (NUM_FIELDS.indexOf(k) >= 0 && (v === '' || isNaN(Number(v)) || Number(v) < 0)) return k + ' must be a number (0 or more)';
+  }
+  if (f.lightType !== undefined && LIGHT_TYPES.indexOf(f.lightType) < 0) return 'lightType must be Laser, Xenon or Dual';
+  if (f.status !== undefined && STATUSES.indexOf(f.status) < 0) return 'Unknown status: ' + f.status;
+  if (requireAll) {
+    const need = ['prjMake', 'prjModel', 'lightType', 'ratedHrs', 'seats'];
+    for (let j = 0; j < need.length; j++) if (f[need[j]] === undefined || f[need[j]] === '') return need[j] + ' is required';
+  }
+  return '';
+}
+
+// Edit one hall's details in the Screens tab (only the fields that are sent are changed).
+function editScreen_(d) {
+  const fields = {};
+  Object.keys(d.fields || {}).forEach(function (k) {
+    if (FLEET_EDITABLE.indexOf(k) >= 0) fields[k] = NUM_FIELDS.indexOf(k) >= 0 ? Number(d.fields[k]) : d.fields[k];
+  });
+  if (!Object.keys(fields).length) return { ok: false, error: 'Nothing to change' };
+  const err = fleetError_(fields, false);
+  if (err) return { ok: false, error: err };
+  return updateRow_('Screens', 'prjId', d.prjId, fields, FLEET_EDITABLE);
+}
+
+// Add a new hall (a new row) to the Screens tab.
+function addScreen_(d) {
+  const x = d.screen || {};
+  const branches = read_('Branches').map(function (b) { return String(b.code); });
+  if (branches.indexOf(String(x.branch)) < 0) return { ok: false, error: 'Unknown branch: ' + x.branch };
+  const n = Number(x.screenNum);
+  if (!(n >= 1) || Math.floor(n) !== n) return { ok: false, error: 'Screen number must be 1 or more' };
+  const err = fleetError_(x, true);
+  if (err) return { ok: false, error: err };
+  const sh = sheet_('Screens');
+  const headers = headers_(sh);
+  const pad = String(n).length < 2 ? ('0' + n) : String(n);
+  const hallId = x.branch + '-H' + pad;
+  const prjId = 'PRJ-' + hallId;
+  const existing = sh.getDataRange().getValues();
+  const pi = headers.indexOf('prjId');
+  for (let r = 1; r < existing.length; r++) if (String(existing[r][pi]) === prjId) return { ok: false, error: 'Hall already exists: ' + hallId };
+  const rec = Object.assign({ status: 'Active', notes: '', installDate: '', ratio: 'Scope', runtimeHrs: 0, seats: 0 }, x,
+    { branch: x.branch, screenNum: n, hallId: hallId, prjId: prjId, srvId: 'SRV-' + hallId });
+  const row = headers.map(function (h) { return rec[h] === undefined || rec[h] === null ? '' : rec[h]; });
+  const last = sh.getLastRow() + 1;
+  sh.getRange(last, 1, 1, headers.length).setNumberFormat('@').setValues([row]);
+  NUM_FIELDS.forEach(function (h) {
+    const c = headers.indexOf(h);
+    if (c >= 0) sh.getRange(last, c + 1).setNumberFormat('0.##').setValue(Number(rec[h]));
+  });
+  return { ok: true, prjId: prjId, hallId: hallId };
 }
 
 // A new / spare / repaired unit is installed in a hall. The registry row of that hall gets the new unit's details.
@@ -297,7 +371,7 @@ function updateRow_(name, keyCol, keyVal, fields, allowed) {
       Object.keys(fields || {}).forEach(function (k) {
         const c = headers.indexOf(k);
         if (c >= 0 && allowed.indexOf(k) >= 0 && fields[k] !== undefined && fields[k] !== null) {
-          sh.getRange(r + 1, c + 1).setValue(fields[k]);
+          writeCell_(sh, r + 1, c + 1, k, fields[k]);
         }
       });
       return { ok: true };
