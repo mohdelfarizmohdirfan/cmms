@@ -146,4 +146,22 @@ The registry has a **Last PM / next due** column. The last PM is the most recent
 
 The registry and the watchlist show one card per screen, with the hall name, status and buttons. The browser remembers the last branch chosen in the registry, so that branch's projectors are listed first in the maintenance form. It also remembers the name typed in Performed By and Updated by.
 
-On a phone the sections are in a bar at the bottom of the screen: Overview, Registry, Log service, History and More. **More** opens Studio KDM export and Asset movement. The red number on Overview is how many screens are down.
+On a phone the sections are in a bar at the bottom of the screen: Overview, Registry, Log service, History and More. **More** opens Studio KDM export, Asset movement and Problem tickets. The red number on Overview is how many screens are down. The red number on More is how many problem tickets are not solved.
+
+## Problem tickets (tab 7)
+
+Staff tap **Report a problem** in the header, fill in the form and tap **Send report**. The ticket is saved in the `Tickets` tab (created on the first report) and emailed to the manager. "Show stopped" also marks the screen as down.
+
+The report needs an internet connection and is not kept for later. If it does not go through, the form says so and keeps what was typed. If the ticket is saved but the email fails, staff are told to phone, and the ticket shows "Email not sent".
+
+In tab 7 a ticket can be moved between Open, In progress and Solved. When a ticket is solved and the hall is still marked as down, the portal asks whether to mark it Active. Anyone with the access key can change a ticket.
+
+### Turning on the emails
+
+1. In Apps Script, copy your current `ACCESS_KEY` somewhere safe, then replace all the code with `Code_GitHubPages_API.gs`.
+2. Put your key back in `ACCESS_KEY` and your email address in `ALERT_EMAIL`. Save.
+3. Choose `testTicketEmail` in the function list at the top, click **Run**, and approve the permission to send email.
+4. Check that the test email arrived. Look in Junk too, and mark it as not junk.
+5. **Deploy > Manage deployments > Edit > New version > Deploy**. The URL stays the same.
+
+Never put your real key or email address in the copy on GitHub, because the repository is public. Google limits how many emails a script can send each day.

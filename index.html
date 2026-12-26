@@ -84,9 +84,8 @@
     /* Tabs */
     nav {
       display: flex; gap: 2px; padding: 0 24px; border-bottom: 1px solid var(--border);
-      overflow-x: auto; scrollbar-width: none;
+      flex-wrap: wrap;
     }
-    nav::-webkit-scrollbar { display: none; }
     .tab-btn {
       background: transparent; color: var(--muted); padding: 12px 14px; border-radius: 0; white-space: nowrap;
       border: none; border-bottom: 3px solid transparent; font-size: 15px; font-weight: 600; min-height: 46px;
@@ -188,7 +187,15 @@
     .toast.err { background: var(--red); color: #2B0707; }
     .site-footer { margin-top: auto; padding: 18px 20px; text-align: center; font-size: 13px; letter-spacing: 0.5px; color: var(--muted); border-top: 1px solid var(--border); background: #070D1B; }
 
+    .btn-report { background: var(--red); color: #2B0707; }
+    .btn-report:hover { background: #FF8A8A; }
+    .sev { display: grid; gap: 8px; }
+    .sev label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: #0B1527; cursor: pointer; font-size: 14px; color: var(--text); }
+    .sev label small { display: block; color: var(--muted); font-size: 13px; }
+    .sev input { min-height: 0; margin-top: 4px; accent-color: var(--accent); }
+    .sev label:has(input:checked) { border-color: var(--accent); background: rgba(212,180,98,0.1); }
     .bottom-nav, .more-menu { display: none; }
+    @media (min-width: 701px) and (max-width: 1440px) { nav[role="tablist"] { padding: 0 12px; gap: 0; } .tab-btn { padding: 12px 9px; font-size: 14px; } .tab-alert { margin-left: 5px; padding: 1px 6px; } }
     @media (max-width: 700px) {
       header { position: relative; padding: 12px 16px; }
       .brand { gap: 12px; }
@@ -287,6 +294,7 @@
     <button class="btn-secondary btn-sm" id="syncBtn" onclick="syncNow()">Sync now</button>
     <button class="btn-secondary btn-sm" onclick="configureSheet()">Set sheet link</button>
     <button class="btn-primary btn-sm" onclick="switchTab('maintenance')">+ Log booth service</button>
+    <button class="btn-report btn-sm" onclick="openTicket()">Report a problem</button>
   </div>
 </header>
 
@@ -297,6 +305,7 @@
   <button class="tab-btn" role="tab" aria-selected="false" data-tab="logs" onclick="switchTab('logs')">4. Service History</button>
   <button class="tab-btn" role="tab" aria-selected="false" data-tab="kdm" onclick="switchTab('kdm')">5. Studio KDM Export</button>
   <button class="tab-btn" role="tab" aria-selected="false" data-tab="movement" onclick="switchTab('movement')">6. Asset Movement</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="tickets" onclick="switchTab('tickets')">7. Tickets</button>
 </nav>
 
 <main>
@@ -563,6 +572,24 @@
   </section>
 
   <!-- TAB 6: ASSET MOVEMENT -->
+  <section id="view-tickets" class="view" role="tabpanel">
+    <div class="card">
+      <div class="section-title"><span>Problem tickets</span></div>
+      <div class="filters">
+        <select id="tkStatusFilter" aria-label="Ticket status" onchange="renderTickets()">
+          <option value="ACTIVE">Not solved yet</option><option value="Open">Open</option><option value="In progress">In progress</option><option value="Solved">Solved</option><option value="ALL">All tickets</option>
+        </select>
+        <select id="tkBranchFilter" aria-label="Branch" onchange="renderTickets()"></select>
+      </div>
+      <div class="table-wrap cards">
+        <table>
+          <thead><tr><th>Ticket</th><th>Hall</th><th>Problem</th><th>Urgency</th><th>Reported by</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="ticketBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <section id="view-movement" class="view" role="tabpanel">
     <div class="kpi-grid" id="mvKpi"></div>
 
@@ -695,6 +722,42 @@
 
 <footer class="site-footer">10STAR CINEMAS SDN. BHD. - 2026 - Designed by EL</footer>
 
+<div class="modal-bg" id="ticketModal" onclick="if(event.target===this)closeTicket()">
+  <div class="modal-card" style="max-width:640px;" role="dialog" aria-modal="true" aria-labelledby="tkTitle">
+    <div id="tkFormWrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <h2 id="tkTitle" class="section-title" style="margin:0;">Report a problem</h2>
+        <button type="button" class="btn-secondary btn-sm" onclick="closeTicket()">Close</button>
+      </div>
+      <form onsubmit="sendTicket(event)">
+        <div class="form-grid">
+          <div class="form-group"><label for="tkBranch">Branch *</label><select id="tkBranch" required onchange="ticketHalls()"></select></div>
+          <div class="form-group"><label for="tkHall">Hall *</label><select id="tkHall" required></select></div>
+          <div class="form-group" style="grid-column:1/-1;"><label for="tkType">What is the problem? *</label>
+            <select id="tkType" required><option value="">Choose one</option><option>No picture</option><option>Picture quality (dark, blurry, wrong colour)</option><option>No sound or bad sound</option><option>Movie or KDM will not play</option><option>Projector error or alarm</option><option>Server or network</option><option>Something else</option></select></div>
+          <div class="form-group" style="grid-column:1/-1;"><label id="tkSevLbl">How urgent is it? *</label>
+            <div class="sev" role="radiogroup" aria-labelledby="tkSevLbl">
+              <label><input type="radio" name="tkSev" value="Show stopped" required><span>Show stopped<small>The hall cannot play. Also marks the screen as down.</small></span></label>
+              <label><input type="radio" name="tkSev" value="Show affected"><span>Show affected<small>Still playing, but customers notice the problem.</small></span></label>
+              <label><input type="radio" name="tkSev" value="Not urgent"><span>Not urgent<small>Needs checking when there is time.</small></span></label>
+            </div></div>
+          <div class="form-group" style="grid-column:1/-1;"><label for="tkDesc">What happened? *</label><textarea id="tkDesc" maxlength="2000" rows="3" required placeholder="What you saw, any error code, and what you have tried"></textarea></div>
+          <div class="form-group"><label for="tkName">Your name *</label><input id="tkName" maxlength="80" required autocomplete="name"></div>
+          <div class="form-group"><label for="tkPhone">Phone number *</label><input id="tkPhone" type="tel" maxlength="40" required autocomplete="tel"></div>
+        </div>
+        <p id="tkErr" role="alert" hidden style="color:#FCA5A5;margin-top:14px;"></p>
+        <button type="submit" id="tkSend" class="btn-report" style="width:100%;margin-top:16px;">Send report</button>
+      </form>
+    </div>
+    <div id="tkDone" hidden style="text-align:center;padding:18px 4px;">
+      <h2 class="section-title" style="justify-content:center;font-size:28px;margin-bottom:4px;">Report sent</h2>
+      <p style="font-size:17px;">Ticket <strong id="tkId" style="color:var(--accent);"></strong></p>
+      <p id="tkSum" style="color:var(--muted);margin:10px 0 18px;"></p>
+      <button class="btn-primary" onclick="closeTicket()">Done</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="lampModal" onclick="if(event.target===this)closeLampModal()">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="lampTitle">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;">
@@ -767,11 +830,12 @@
   <button type="button" data-go="registry" onclick="switchTab('registry')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Registry</span></button>
   <button type="button" data-go="maintenance" class="bn-main" onclick="switchTab('maintenance')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Log service</span></button>
   <button type="button" data-go="logs" onclick="switchTab('logs')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>History</span></button>
-  <button type="button" id="bnMore" aria-haspopup="true" aria-expanded="false" onclick="toggleMoreMenu()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>More</span></button>
+  <button type="button" id="bnMore" aria-haspopup="true" aria-expanded="false" onclick="toggleMoreMenu()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>More</span><i class="bn-badge" id="bnMoreBadge" hidden></i></button>
 </nav>
 <div class="more-menu" id="moreMenu" role="menu" hidden>
   <button type="button" role="menuitem" data-go="kdm" onclick="switchTab('kdm')">Studio KDM export</button>
   <button type="button" role="menuitem" data-go="movement" onclick="switchTab('movement')">Asset movement</button>
+  <button type="button" role="menuitem" data-go="tickets" onclick="switchTab('tickets')">Problem tickets <span class="tab-alert" id="mmBadge" hidden></span></button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite">Saved!</div>
@@ -792,6 +856,94 @@ function labelCells(bodyId) {
     });
   });
 }
+// ---------- Problem tickets ----------
+// A report is sent straight away and is never queued, so staff always know whether it really went out.
+let ticketsReady = true, ticketRef = "", ticketBusy = false;
+const el = id => document.getElementById(id);
+function openTicket() {
+  if (!state.screens.length) { showError("No halls are loaded yet. Link the sheet with Set sheet link first."); return; }
+  if (!ticketBusy) {
+    el("tkFormWrap").querySelector("form").reset();
+    el("tkFormWrap").hidden = false; el("tkDone").hidden = true; el("tkErr").hidden = true;
+    ticketRef = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    el("tkBranch").innerHTML = `<option value="">Choose a branch</option>` + state.branches.map(x => `<option value="${esc(x.code)}">${esc(x.name)}</option>`).join("");
+    const mine = lsGet("10star_cmms_branch");
+    if (state.branches.some(x => x.code === mine)) el("tkBranch").value = mine;
+    ticketHalls();
+    el("tkName").value = lsGet("10star_tk_name"); el("tkPhone").value = lsGet("10star_tk_phone");
+  }
+  modalOpener = document.activeElement;
+  el("ticketModal").style.display = "flex";
+  setTimeout(() => el(el("tkBranch").value ? "tkHall" : "tkBranch").focus(), 30);
+}
+function ticketHalls() {
+  el("tkHall").innerHTML = `<option value="">Choose a hall</option>` + state.screens.filter(x => x.branch === el("tkBranch").value).map(x => `<option value="${esc(x.prjId)}">Hall ${esc(x.screenNum)}</option>`).join("");
+}
+function closeTicket() {
+  el("ticketModal").style.display = "none";
+  if (modalOpener && document.contains(modalOpener)) modalOpener.focus();
+  modalOpener = null;
+}
+async function sendTicket(e) {
+  e.preventDefault();
+  if (ticketBusy) return;
+  const fail = m => { el("tkErr").textContent = m; el("tkErr").hidden = false; };
+  const hall = state.screens.find(x => x.prjId === el("tkHall").value);
+  const sev = document.querySelector('input[name="tkSev"]:checked');
+  const data = { ref: ticketRef, prjId: el("tkHall").value, type: el("tkType").value, severity: sev ? sev.value : "", description: el("tkDesc").value.trim(), reporter: el("tkName").value.trim(), phone: el("tkPhone").value.trim() };
+  if (!hall || !data.type || !data.severity || !data.description || !data.reporter || !data.phone) { fail("Fill in every field, then send again."); return; }
+  if (!API_URL) { fail("Not sent. No sheet is linked on this device, so use Set sheet link first."); return; }
+  ticketBusy = true; el("tkErr").hidden = true; el("tkSend").disabled = true; el("tkSend").textContent = "Sending…";
+  let r = null;
+  try { r = await apiPost("addTicket", data); } catch (err) {}
+  ticketBusy = false; el("tkSend").disabled = false; el("tkSend").textContent = "Send report";
+  if (!r) { fail("No reply from the server. Check the internet and tap Send report again. If the show has stopped, phone the manager now."); return; }
+  if (!r.ok) { fail(r.error === "Unknown action" ? "Not sent. Tickets are not set up in the Apps Script yet. Phone the manager instead." : "Not sent. " + (r.error || "Try again.")); return; }
+  lsSet("10star_tk_name", data.reporter); lsSet("10star_tk_phone", data.phone);
+  el("tkId").textContent = r.id;
+  el("tkSum").textContent = `${hall.hallId}: ${data.type}. ` + (r.emailed ? "The manager has been emailed." : "The ticket is saved, but the email could not be sent. Phone the manager.") + (r.markedDown ? " The screen is marked as down." : "");
+  el("tkSum").style.color = r.emailed ? "var(--muted)" : "var(--amber)";
+  el("tkFormWrap").hidden = true; el("tkDone").hidden = false;
+  syncFromSheet(false);
+}
+function renderTickets() {
+  const bf = el("tkBranchFilter"), cur = bf.value || "ALL";
+  bf.innerHTML = `<option value="ALL">All branches</option>` + state.branches.map(b => `<option value="${esc(b.code)}">${esc(b.name)}</option>`).join("");
+  if ([...bf.options].some(o => o.value === cur)) bf.value = cur;
+  const open = state.tickets.filter(t => t.status !== "Solved").length;
+  document.querySelector('[data-tab="tickets"]').innerHTML = "7. Tickets" + (open ? `<span class="tab-alert">${open}</span>` : "");
+  ["mmBadge", "bnMoreBadge"].forEach(id => { el(id).hidden = !open; el(id).textContent = open || ""; });
+  const sf = el("tkStatusFilter").value, order = { "Show stopped": 0, "Show affected": 1 };
+  const rank = t => t.status === "Solved" ? 9 : (order[t.severity] === undefined ? 2 : order[t.severity]);
+  const list = state.tickets.filter(t => (sf === "ALL" || (sf === "ACTIVE" ? t.status !== "Solved" : t.status === sf)) && (bf.value === "ALL" || t.branch === bf.value)).sort((a, b) => rank(a) - rank(b));
+  const btn = (t, to, label, cls) => `<button class="${cls} btn-sm" data-t="${esc(t.id)}" onclick="setTicketStatus(this.dataset.t, '${to}')">${label}</button>`;
+  el("ticketBody").innerHTML = list.map(t => `
+    <tr class="${t.status !== "Solved" && t.severity === "Show stopped" ? "row-down" : ""}">
+      <td><strong>${esc(t.id)}</strong><br><span style="font-size:12px;color:var(--muted);">${esc(t.createdAt)}</span></td>
+      <td><strong>${esc(t.hallId)}</strong></td>
+      <td style="max-width:360px;"><strong>${esc(t.type)}</strong><div style="font-size:13px;white-space:pre-line;overflow-wrap:anywhere;">${esc(t.description)}</div></td>
+      <td><span class="badge ${t.severity === "Show stopped" ? "badge-danger" : t.severity === "Show affected" ? "badge-warn" : "badge-info"}">${esc(t.severity)}</span></td>
+      <td>${esc(t.reporter)}<br><a href="tel:${esc(t.phone.replace(/[^\d+]/g, ""))}" style="color:var(--blue);">${esc(t.phone)}</a></td>
+      <td><span class="badge ${t.status === "Solved" ? "badge-ok" : t.status === "In progress" ? "badge-info" : "badge-warn"}">${esc(t.status)}</span>${t.solvedAt ? `<br><span style="font-size:12px;color:var(--muted);">${esc(t.solvedAt)}</span>` : ""}${t.emailed === "Yes" ? "" : `<br><span style="font-size:12px;color:var(--amber);">Email not sent</span>`}</td>
+      <td class="act"><div style="display:flex;gap:6px;flex-wrap:wrap;">${t.status === "Solved" ? btn(t, "Open", "Reopen", "btn-secondary") : (t.status === "Open" ? btn(t, "In progress", "Start work", "btn-secondary") : btn(t, "Open", "Back to open", "btn-secondary")) + btn(t, "Solved", "Mark solved", "btn-primary")}</div></td>
+    </tr>`).join("") || `<tr><td class="empty" colspan="7">${!ticketsReady ? "Tickets start working after the Apps Script is updated." : state.tickets.length ? "No tickets match these filters." : "No problems reported yet."}</td></tr>`;
+  labelCells("ticketBody");
+}
+function setTicketStatus(id, status) {
+  const t = state.tickets.find(x => x.id === id);
+  if (!t) return;
+  t.status = status; t.solvedAt = "";
+  pushOp("updateTicket", { id, status }, null, { resync: true });
+  const x = state.screens.find(y => y.prjId === t.prjId);
+  const others = state.tickets.some(o => o.id !== id && o.prjId === t.prjId && o.status !== "Solved" && o.severity === "Show stopped");
+  if (status === "Solved" && x && isDown(x) && !others && confirm(`${x.hallId} is still marked as down. Is it working and ready for shows?\n\nOK: mark it Active. Cancel: leave it down.`)) {
+    x.status = "Active";
+    pushOp("editScreen", { prjId: x.prjId, fields: { status: "Active" } }, null, { resync: true });
+  }
+  saveState(); renderAll();
+  showToast(`${id}: ${status}`);
+}
+
 const PM_CATEGORY = "Preventive (Routine PM)";
 const PM_INTERVAL_DAYS = 90;
 function dayNum(str) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(str || "")); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }
@@ -822,7 +974,7 @@ const SWAP_FIELDS = {
 };
 const SWAP_LABEL = { projector: "Projector", server: "Media server", lamp: "Lamp / light source", other: "Part" };
 
-let state = { branches: [], screens: [], logs: [], movements: [] };
+let state = { branches: [], screens: [], logs: [], movements: [], tickets: [] };
 
 const LS_KEY = "10star_cmms_v1";
 const Q_KEY = "10star_cmms_queue";
@@ -845,8 +997,9 @@ function setPill(text, mode) {
 function loadState() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) {}
-  state = (saved && saved.screens) ? saved : { branches: [], screens: [], logs: [], movements: [] };
+  state = (saved && saved.screens) ? saved : { branches: [], screens: [], logs: [], movements: [], tickets: [] };
   if (!state.movements) state.movements = [];
+  if (!state.tickets) state.tickets = [];
 }
 
 function saveState() {
@@ -937,6 +1090,8 @@ async function syncFromSheet(full) {
       notes: String(m.notes || ""), reason: String(m.reason || ""), tech: String(m.tech || ""),
       fromBranch: String(m.fromBranch || ""), toBranch: String(m.toBranch || "")
     }));
+    ticketsReady = Array.isArray(j.tickets);
+    state.tickets = (j.tickets || []).map(t => { const o = {}; Object.keys(t).forEach(k => { o[k] = String(t[k] === null || t[k] === undefined ? "" : t[k]); }); return o; });
     saveState();
     if (full) initDropdowns();
     renderAll();
@@ -981,7 +1136,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") toggleMoreMe
 function switchTab(tab) {
   toggleMoreMenu(false);
   document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("active", b.dataset.go === tab));
-  document.getElementById("bnMore").classList.toggle("active", tab === "kdm" || tab === "movement");
+  document.getElementById("bnMore").classList.toggle("active", ["kdm", "movement", "tickets"].includes(tab));
   document.querySelectorAll(".tab-btn").forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById(`view-${tab}`).classList.add("active");
@@ -2154,6 +2309,7 @@ function closeFleetModal() {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && document.getElementById("fleetModal").style.display === "flex") closeFleetModal();
   if (e.key === "Escape" && document.getElementById("lampModal").style.display === "flex") closeLampModal();
+  if (e.key === "Escape" && document.getElementById("ticketModal").style.display === "flex") closeTicket();
 });
 
 function readFleetForm() {
@@ -2241,6 +2397,7 @@ function renderAll() {
   renderLogs();
   renderKdmPreview();
   renderMovements();
+  renderTickets();
 }
 
 loadState();

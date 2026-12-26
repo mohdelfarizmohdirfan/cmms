@@ -6,9 +6,14 @@
  *
  * Actions: addLog, updateScreen, updateBranch, swap (exchange between two halls),
  *          install (new/spare unit installed in a hall), move (unit leaves a hall / moves between places),
- *          editScreen / addScreen (edit or add a row of the Screens tab from the portal)
+ *          editScreen / addScreen (edit or add a row of the Screens tab from the portal),
+ *          addTicket / updateTicket (problem reports; the Tickets tab is created on the first report)
+ *
+ * Problem reports are emailed to ALERT_EMAIL. After setting it, run testTicketEmail once from the
+ * editor and approve the permission to send email. Do this BEFORE deploying the new version.
  */
 const ACCESS_KEY = 'CHANGE-ME';
+const ALERT_EMAIL = ''; // your Outlook address, e.g. 'name@company.com'. Separate two or more with a comma.
 
 const SCREEN_EDITABLE = ['prjSerial', 'prjFw', 'srvSerial', 'srvFw', 'status', 'runtimeHrs', 'notes'];
 const BRANCH_EDITABLE = ['kdmEmail', 'contact', 'phone', 'email'];
@@ -35,7 +40,8 @@ function doGet(e) {
     branches: read_('Branches'),
     screens: read_('Screens'),
     logs: read_('Logs').reverse(), // newest first
-    movements: (movementSheet_(), read_('Movements'))
+    movements: (movementSheet_(), read_('Movements')),
+    tickets: SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Tickets') ? read_('Tickets').reverse() : []
   });
 }
 
@@ -54,6 +60,8 @@ function doPost(e) {
     if (body.action === 'move') return json_(move_(d));
     if (body.action === 'editScreen') return json_(editScreen_(d));
     if (body.action === 'addScreen') return json_(addScreen_(d));
+    if (body.action === 'addTicket') return json_(addTicket_(d));
+    if (body.action === 'updateTicket') return json_(updateTicket_(d));
     return json_({ ok: false, error: 'Unknown action' });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -359,6 +367,106 @@ function move_(d) {
   }
   if (!m.toLocation) return { ok: false, error: 'Destination is required' };
   return { ok: true, id: appendMovement_(m) };
+}
+
+// ---------- Problem tickets ----------
+const TICKET_HEADERS = ['id', 'createdAt', 'branch', 'hallId', 'prjId', 'type', 'severity', 'description',
+  'reporter', 'phone', 'status', 'updatedAt', 'solvedAt', 'emailed', 'ref'];
+const TICKET_SEVERITY = ['Show stopped', 'Show affected', 'Not urgent'];
+const TICKET_STATUS = ['Open', 'In progress', 'Solved'];
+
+function now_() { return Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm'); }
+
+function ticketSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName('Tickets');
+  if (sh) return sh;
+  sh = ss.insertSheet('Tickets');
+  sh.getRange(1, 1, 1, TICKET_HEADERS.length).setValues([TICKET_HEADERS]);
+  sh.setFrozenRows(1);
+  return sh;
+}
+
+// Saves the report first, then emails it. A failed email never loses the ticket.
+function addTicket_(d) {
+  const clean = function (v, max) { return String(v === undefined || v === null ? '' : v).trim().slice(0, max); };
+  const t = {
+    type: clean(d.type, 80), severity: clean(d.severity, 40), description: clean(d.description, 2000),
+    reporter: clean(d.reporter, 80), phone: clean(d.phone, 40), ref: clean(d.ref, 60)
+  };
+  if (!t.type || !t.description || !t.reporter || !t.phone) return { ok: false, error: 'Please fill in every field' };
+  if (TICKET_SEVERITY.indexOf(t.severity) < 0) return { ok: false, error: 'Unknown urgency: ' + t.severity };
+  const f = findScreenRow_(d.prjId);
+  if (!f) return { ok: false, error: 'Hall not found: ' + d.prjId };
+
+  const sh = ticketSheet_();
+  const headers = headers_(sh);
+  const rows = read_('Tickets');
+  // The same report sent twice (for example after a lost connection) returns the first ticket.
+  if (t.ref) {
+    const same = rows.filter(function (r) { return String(r.ref) === t.ref; })[0];
+    if (same) return { ok: true, id: same.id, emailed: same.emailed === 'Yes', markedDown: same.severity === 'Show stopped' };
+  }
+  let max = 0;
+  rows.forEach(function (r) { const m = /^TKT-(\d+)$/.exec(String(r.id)); if (m) max = Math.max(max, Number(m[1])); });
+  t.id = 'TKT-' + String(max + 1).padStart(4, '0');
+  t.createdAt = now_(); t.updatedAt = t.createdAt; t.solvedAt = '';
+  t.branch = cell_(f, 'branch'); t.hallId = cell_(f, 'hallId'); t.prjId = d.prjId;
+  t.status = 'Open'; t.emailed = 'No';
+  const row = sh.getLastRow() + 1;
+  sh.getRange(row, 1, 1, headers.length).setNumberFormat('@').setValues([headers.map(function (h) { return t[h] === undefined ? '' : t[h]; })]);
+
+  const markedDown = t.severity === 'Show stopped';
+  if (markedDown) setCell_(f, 'status', 'Down / Awaiting Parts');
+
+  let emailError = '';
+  try { sendTicketEmail_(t, f); t.emailed = 'Yes'; } catch (err) { emailError = String(err); }
+  if (t.emailed === 'Yes') sh.getRange(row, headers.indexOf('emailed') + 1).setValue('Yes');
+  return { ok: true, id: t.id, emailed: t.emailed === 'Yes', emailError: emailError, markedDown: markedDown };
+}
+
+function updateTicket_(d) {
+  if (TICKET_STATUS.indexOf(d.status) < 0) return { ok: false, error: 'Unknown ticket status: ' + d.status };
+  ticketSheet_();
+  const time = now_();
+  return updateRow_('Tickets', 'id', d.id, { status: d.status, updatedAt: time, solvedAt: d.status === 'Solved' ? time : '' },
+    ['status', 'updatedAt', 'solvedAt']);
+}
+
+function html_(v) {
+  return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function sendTicketEmail_(t, f) {
+  if (!ALERT_EMAIL) throw new Error('ALERT_EMAIL is not set in the Apps Script');
+  const b = read_('Branches').filter(function (x) { return String(x.code) === String(t.branch); })[0] || {};
+  const stopped = t.severity === 'Show stopped';
+  const rows = [
+    ['Hall', t.hallId + ' (' + (b.name || t.branch) + ')'], ['Problem', t.type], ['Urgency', t.severity],
+    ['What happened', t.description], ['Reported by', t.reporter + ', ' + t.phone], ['Time', t.createdAt],
+    ['Projector', cell_(f, 'prjMake') + ' ' + cell_(f, 'prjModel') + ', S/N ' + cell_(f, 'prjSerial') + ', ' + cell_(f, 'runtimeHrs') + ' of ' + cell_(f, 'ratedHrs') + ' h'],
+    ['Media server', cell_(f, 'srvMake') + ' ' + cell_(f, 'srvModel') + ', S/N ' + cell_(f, 'srvSerial')]
+  ];
+  const last = 'Call ' + t.reporter + ' on ' + t.phone + '.' + (stopped ? ' The screen is now marked as down in the CMMS.' : '');
+  const color = stopped ? '#b3261e' : t.severity === 'Show affected' ? '#a85a00' : '#33476b';
+  MailApp.sendEmail({
+    to: ALERT_EMAIL,
+    name: '10Star CMMS',
+    subject: ('[' + t.severity.toUpperCase() + '] ' + t.hallId + ': ' + t.type + ' (' + t.id + ')').replace(/[\r\n]+/g, ' '),
+    body: rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + '\n\n' + last,
+    htmlBody: '<div style="max-width:640px;font-family:Segoe UI,Arial,sans-serif;color:#1c2536;border:1px solid #d5dbe5">' +
+      '<div style="background:' + color + ';color:#ffffff;padding:16px 22px;font-size:20px;font-weight:600">' + html_(t.hallId + ': ' + t.type) + '</div>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:15px">' + rows.map(function (r) {
+        return '<tr><td style="padding:10px 22px;color:#5b6780;width:130px;vertical-align:top;border-bottom:1px solid #edf0f5">' + html_(r[0]) +
+          '</td><td style="padding:10px 22px 10px 0;border-bottom:1px solid #edf0f5">' + html_(r[1]).replace(/\n/g, '<br>') + '</td></tr>';
+      }).join('') + '</table><div style="padding:16px 22px;font-size:15px">' + html_(last) + '</div></div>'
+  });
+}
+
+// Run this once from the Apps Script editor: it asks for permission to send email and sends you a test.
+function testTicketEmail() {
+  if (!ALERT_EMAIL) throw new Error('Set ALERT_EMAIL at the top of the script first');
+  MailApp.sendEmail({ to: ALERT_EMAIL, name: '10Star CMMS', subject: '10Star CMMS test email', body: 'Problem reports from the CMMS will arrive at this address.' });
 }
 
 function updateRow_(name, keyCol, keyVal, fields, allowed) {
