@@ -1,5 +1,7 @@
 # 10Star Cinemas – Projector & Booth CMMS
 
+**Portal:** https://10starcinemas.github.io/cmms/
+
 A maintenance portal for projectors and media servers across all 10Star branches.
 The web page is hosted on GitHub Pages. All data lives in a private Google Sheet
 and is read and written through a Google Apps Script web app.
@@ -49,7 +51,7 @@ Phone / PC  ->  index.html (GitHub Pages)  ->  Apps Script Web App  ->  Google S
 1. Create a new **Public** repository, for example `10star-cmms`.
 2. Upload `index.html` (renamed from `CMMS_GitHubPages.html`) and commit.
 3. Go to **Settings > Pages**. Set Source to **Deploy from a branch**, branch **main**, folder **/ (root)**, then Save.
-4. After a minute or two the link appears: `https://<your-username>.github.io/10star-cmms/`
+4. After a minute or two the link appears: `https://<owner>.github.io/<repository>/`
 
 ### 4. Connect each device
 1. Open the GitHub Pages link.
