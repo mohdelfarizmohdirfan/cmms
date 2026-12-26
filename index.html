@@ -198,6 +198,43 @@
       .kpi-val { font-size: 36px; }
       .modal-bg { padding: 8px; }
       .modal-card { padding: 16px; }
+
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi-grid .card { padding: 12px 14px; }
+      .kpi-val { font-size: 32px; }
+
+      /* Compact header on phones */
+      .brand p { display: none; }
+      .brand h1 { font-size: 21px; }
+      .brand-logo { padding: 3px 7px; }
+      .brand-logo img { height: 36px; }
+      .header-actions { width: 100%; gap: 6px; }
+      .header-actions .pill { font-size: 12px; padding: 3px 9px; margin-right: auto; }
+      .header-actions button { padding: 4px 10px; min-height: 36px; font-size: 13px; }
+      header { padding: 10px 12px; gap: 8px; }
+
+      /* Registry and watchlist rows become cards */
+      .table-wrap.cards { border: none; background: transparent; overflow: visible; }
+      .cards table, .cards tbody, .cards tr, .cards td { display: block; width: 100%; }
+      .cards thead { display: none; }
+      .cards tr { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 6px 14px; margin-bottom: 12px; }
+      .cards tbody tr:hover td { background: transparent; }
+      .cards td { border: none; padding: 7px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; text-align: right; }
+      .cards td::before { content: attr(data-label); color: var(--muted); font-size: 13px; font-weight: 500; text-align: left; flex: 0 0 34%; }
+      .cards td.empty { display: block; text-align: center; }
+      .cards td.empty::before { content: none; }
+      .cards td.act { display: block; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 4px; }
+      .cards td.act::before { content: none; }
+      .cards td.act > div { display: grid !important; grid-template-columns: 1fr 1fr; }
+      .cards td.act button { width: 100%; }
+      .cards tr.row-down { border-color: rgba(242,109,109,0.6); }
+      .cards tr.row-attn { border-color: rgba(245,158,66,0.5); }
+      .cards tr.row-down td, .cards tr.row-down td:first-child, .cards tr.row-attn td:first-child { box-shadow: none; background: transparent; }
+      .cards .progress-bar { margin-left: auto; width: 100%; max-width: 160px; }
+      .cards td .cv { flex: 1; text-align: right; }
+      .cards td[data-label="Asset ID"] { display: none; }
+      .cards td[data-label="Hall"] { font-size: 18px; padding-bottom: 2px; }
+      .cards td[data-label="Seats"] { font-size: 13px; }
     }
     @media (pointer: coarse) { button { min-height: 44px; } .btn-sm { min-height: 38px; } input, select, textarea { min-height: 44px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -249,9 +286,9 @@
     <div class="card">
       <div class="section-title">
         <span>Priority watchlist</span>
-        <span class="hint">Down screens, lamps at 85% or more, missing serials</span>
+        <span class="hint">Down screens, lamps at 85% or more, missing serials, PM overdue</span>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap cards">
         <table>
           <thead>
             <tr>
@@ -274,7 +311,7 @@
   <section id="view-registry" class="view" role="tabpanel">
     <div class="filters">
       <input type="text" id="searchInput" placeholder="Search QR ID, Serial, Model, Hall..." oninput="renderRegistry()" style="min-width:250px;" />
-      <select id="branchFilter" onchange="renderRegistry()">
+      <select id="branchFilter" onchange="branchTouched = true; lsSet('10star_cmms_branch', this.value); refreshProjectorOptions(); renderRegistry()">
         <option value="ALL">All 7 Branches (37 Screens)</option>
       </select>
       <select id="lightFilter" onchange="renderRegistry()">
@@ -288,11 +325,12 @@
         <option value="DOWN">Down / Needs Attention</option>
         <option value="ALERT">85%+ Lamp Alert Only</option>
         <option value="AUDIT">Missing Serial / Audit Gap</option>
+        <option value="PM">PM overdue</option>
       </select>
       <button class="btn-primary btn-sm" type="button" onclick="openFleetAdd()">+ Add screen</button>
     </div>
 
-    <div class="table-wrap">
+    <div class="table-wrap cards">
       <table>
         <thead>
           <tr>
@@ -303,6 +341,7 @@
             <th>Media Server (IMB/IMS)</th>
             <th>Specs (Seats / Ratio / Audio)</th>
             <th>Status</th>
+            <th>Last PM / next due</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -696,6 +735,18 @@
 <script>
 // No business data is stored in this file. All records are loaded from the linked Google Sheet.
 
+const PM_CATEGORY = "Preventive (Routine PM)";
+const PM_INTERVAL_DAYS = 90;
+function dayNum(str) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(str || "")); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }
+// Last routine PM comes from the shared logs, so no sheet change is needed. Screens with no PM on record are not flagged as overdue.
+function pmInfo(x) {
+  let last = null;
+  state.logs.forEach(l => { if (l.prjId === x.prjId && l.cat === PM_CATEGORY && dayNum(l.date) !== null && (last === null || String(l.date) > last)) last = String(l.date).slice(0, 10); });
+  if (!last) return { last: null, due: null, overdueDays: 0, daysLeft: null };
+  const dueN = dayNum(last) + PM_INTERVAL_DAYS, left = dueN - dayNum(todayStr());
+  return { last, due: new Date(dueN * 86400000).toISOString().slice(0, 10), overdueDays: left < 0 ? -left : 0, daysLeft: left };
+}
+const pmOverdue = x => pmInfo(x).overdueDays > 0;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
 const lampAlert = x => x.ratedHrs > 0 && x.runtimeHrs >= x.ratedHrs * 0.85;
 const lampPct = x => x.ratedHrs > 0 ? Math.round((x.runtimeHrs / x.ratedHrs) * 100) : 0;
@@ -879,11 +930,7 @@ function initDropdowns() {
     kb.innerHTML += `<option value="${b.code}">${b.code} — ${b.name} (${b.city})</option>`;
   });
 
-  const fp = document.getElementById("fProjector");
-  fp.innerHTML = "";
-  state.screens.forEach(s => {
-    fp.innerHTML += `<option value="${s.prjId}">${s.prjId} | ${s.prjMake} ${s.prjModel} (${s.hallId})</option>`;
-  });
+  refreshProjectorOptions();
   document.getElementById("fDate").value = todayStr();
   onProjectorSelect();
   restoreDraft();
@@ -1028,11 +1075,13 @@ function renderDashboard() {
     banner.style.display = "flex";
     banner.innerHTML = `
       <div>
-        <strong>Audit Gaps Detected from Spreadsheet:</strong>
-        ${missingSerials.length} projector serial(s) pending booth check at 1ACC •
-        ${missingKdm.length} branch KDM email(s) missing (${missingKdm.map(b=>b.code).join(", ")}).
+        <strong>Details missing:</strong>
+        ${[
+          missingSerials.length ? `${plural(missingSerials.length, "projector serial")} to enter (${[...new Set(missingSerials.map(x => x.branch))].join(", ")})` : "",
+          missingKdm.length ? `${plural(missingKdm.length, "branch")} without a KDM email (${missingKdm.map(b => b.code).join(", ")})` : ""
+        ].filter(Boolean).join(". ")}.
       </div>
-      <button class="btn-secondary btn-sm" onclick="filterAuditGaps()">Fix serials</button>
+      ${missingSerials.length ? `<button class="btn-secondary btn-sm" onclick="filterAuditGaps()">Show missing serials</button>` : `<button class="btn-secondary btn-sm" onclick="switchTab('kdm')">Open KDM export</button>`}
     `;
   } else {
     banner.style.display = "none";
@@ -1097,9 +1146,9 @@ function renderDashboard() {
     `;
   }).join("");
 
-  const rank = x => isDown(x) ? 0 : isOff(x) ? 1 : x.prjSerial === "MISSING" ? 2 : 3;
+  const rank = x => isDown(x) ? 0 : isOff(x) ? 1 : x.prjSerial === "MISSING" ? 2 : lampAlert(x) ? 3 : 4;
   const watchItems = state.screens
-    .filter(x => lampAlert(x) || x.prjSerial === "MISSING" || isOff(x))
+    .filter(x => lampAlert(x) || x.prjSerial === "MISSING" || isOff(x) || pmOverdue(x))
     .sort((x, y) => rank(x) - rank(y));
   const wb = document.getElementById("watchlistBody");
   wb.innerHTML = watchItems.length ? watchItems.map(x => {
@@ -1109,25 +1158,26 @@ function renderDashboard() {
     else if (isOff(x)) issues.push(`<span class="badge badge-warn">${esc(x.status)}</span>`);
     if (x.prjSerial === "MISSING") issues.push(`<span class="badge badge-warn">Missing Chassis Serial</span>`);
     if (lampAlert(x)) issues.push(`<span class="badge badge-danger">${pct}% Bulb Lifespan Reached</span>`);
+    if (pmOverdue(x)) issues.push(`<span class="badge badge-warn">PM overdue ${plural(pmInfo(x).overdueDays, "day")}</span>`);
     const p = esc(x.prjId);
     const action = isOff(x)
-      ? `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">Log Service</button>
+      ? `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">Log service</button>
          <button class="btn-secondary btn-sm" onclick="markScreenActive(this.dataset.p)" data-p="${p}">Mark Active</button>`
       : x.prjSerial === "MISSING"
         ? `<button class="btn-secondary btn-sm" onclick="openFleetEdit(this.dataset.p, 'flPrjSerial')" data-p="${p}">Enter serial</button>`
-        : `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">Log Lamp Swap</button>`;
+        : `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">${lampAlert(x) ? "Log lamp swap" : "Log PM"}</button>`;
     return `
       <tr class="${isDown(x) ? "row-down" : isOff(x) ? "row-attn" : ""}">
-        <td><strong>${esc(x.prjId)}</strong></td>
-        <td>${esc(x.hallId)}</td>
-        <td>${esc(x.prjMake)} ${esc(x.prjModel)}<br><span style="font-size:11px;color:var(--muted);">S/N: ${esc(x.prjSerial)}</span></td>
-        <td>${esc(x.lightType)}</td>
-        <td>${x.runtimeHrs.toLocaleString()} / ${x.ratedHrs.toLocaleString()} h</td>
-        <td><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">${issues.join("")}</div></td>
-        <td><div style="display:flex;gap:6px;flex-wrap:wrap;">${action}</div></td>
+        <td data-label="Asset ID"><strong>${esc(x.prjId)}</strong></td>
+        <td data-label="Hall">${esc(x.hallId)}</td>
+        <td data-label="Projector"><div class="cv">${esc(x.prjMake)} ${esc(x.prjModel)}<br><span style="font-size:11px;color:var(--muted);">S/N: ${esc(x.prjSerial)}</span></div></td>
+        <td data-label="Light">${esc(x.lightType)}</td>
+        <td data-label="Hours">${x.runtimeHrs.toLocaleString()} / ${x.ratedHrs.toLocaleString()} h</td>
+        <td data-label="Issue"><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">${issues.join("")}</div></td>
+        <td class="act"><div style="display:flex;gap:6px;flex-wrap:wrap;">${action}</div></td>
       </tr>
     `;
-  }).join("") : `<tr><td class="empty" colspan="7">Nothing needs attention. All screens are running and every lamp is under 85%.</td></tr>`;
+  }).join("") : `<tr><td class="empty" colspan="7">Nothing needs attention. All screens are running, lamps are under 85% and no PM is overdue.</td></tr>`;
 }
 
 function renderRegistry() {
@@ -1142,6 +1192,7 @@ function renderRegistry() {
     if (sf === "DOWN" && !isOff(s)) return false;
     if (sf === "ALERT" && !lampAlert(s)) return false;
     if (sf === "AUDIT" && s.prjSerial !== "MISSING") return false;
+    if (sf === "PM" && !pmOverdue(s)) return false;
     if (q) {
       const hay = `${s.prjId} ${s.hallId} ${s.prjMake} ${s.prjModel} ${s.prjSerial} ${s.srvMake} ${s.srvModel} ${s.srvSerial} ${s.notes}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -1151,7 +1202,7 @@ function renderRegistry() {
 
   const regBody = document.getElementById("registryBody");
   if (!filtered.length) {
-    regBody.innerHTML = `<tr><td class="empty" colspan="8">${state.screens.length ? "No screens match these filters. Clear the search or choose All in the filters." : "No screens loaded yet. Link your sheet with Set sheet link, or use Add screen."}</td></tr>`;
+    regBody.innerHTML = `<tr><td class="empty" colspan="9">${state.screens.length ? "No screens match these filters. Clear the search or choose All in the filters." : "No screens loaded yet. Link your sheet with Set sheet link, or use Add screen."}</td></tr>`;
     return;
   }
   regBody.innerHTML = filtered.map(s => {
@@ -1161,30 +1212,28 @@ function renderRegistry() {
       ? `<span class="badge ${isDown(s) ? "badge-danger" : "badge-warn"}">${esc(s.status)}</span>`
       : pct >= 85 ? `<span class="badge badge-warn">85%+ Lamp Alert</span>` : `<span class="badge badge-ok">Active</span>`;
 
+    const pm = pmInfo(s);
+    const pmCell = !pm.last ? `<span style="color:var(--muted);font-size:13px;">No PM on record</span>`
+      : `<div style="font-size:13px;">${esc(pm.last)}</div>` + (pm.overdueDays ? `<span class="badge badge-danger">Overdue ${plural(pm.overdueDays, "day")}</span>` : `<span style="font-size:12px;color:${pm.daysLeft <= 14 ? "var(--amber)" : "var(--muted)"};">Due ${esc(pm.due)} (${pm.daysLeft} d)</span>`);
     return `
       <tr class="${isDown(s) ? "row-down" : isOff(s) ? "row-attn" : ""}">
-        <td><strong>${esc(s.prjId)}</strong></td>
-        <td><strong>${esc(s.hallId)}</strong></td>
-        <td>
-          ${esc(s.prjMake)} <strong>${esc(s.prjModel)}</strong><br>
+        <td data-label="Asset ID"><strong>${esc(s.prjId)}</strong></td>
+        <td data-label="Hall"><strong>${esc(s.hallId)}</strong></td>
+        <td data-label="Projector"><div class="cv">${esc(s.prjMake)} <strong>${esc(s.prjModel)}</strong><br>
           <span style="font-size:11px;color:${s.prjSerial==='MISSING'?'var(--amber)':'var(--muted)'};">
             S/N ${esc(s.prjSerial)}. Firmware ${esc(s.prjFw)}
-          </span>
-        </td>
-        <td>
-          <span class="badge badge-info">${esc(s.lightType)}</span>
+          </span></div></td>
+        <td data-label="Lamp"><div class="cv"><span class="badge badge-info">${esc(s.lightType)}</span>
           <div style="font-size:12px;margin-top:3px;">${Number(s.runtimeHrs).toLocaleString()} / ${Number(s.ratedHrs).toLocaleString()} hrs (${pct}%)</div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${barColor};"></div></div>
-        </td>
-        <td>
-          ${esc(s.srvMake)} ${esc(s.srvModel)}<br>
-          <span style="font-size:11px;color:var(--muted);">S/N ${esc(s.srvSerial)}. Firmware ${esc(s.srvFw)}</span>
-        </td>
-        <td style="font-size:12px;">
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${barColor};"></div></div></div></td>
+        <td data-label="Media server"><div class="cv">${esc(s.srvMake)} ${esc(s.srvModel)}<br>
+          <span style="font-size:11px;color:var(--muted);">S/N ${esc(s.srvSerial)}. Firmware ${esc(s.srvFw)}</span></div></td>
+        <td data-label="Seats" style="font-size:12px;">
           ${Number(s.seats).toLocaleString()} seats, ${esc(s.ratio)}
         </td>
-        <td>${statusBadge}</td>
-        <td>
+        <td data-label="Status">${statusBadge}</td>
+        <td data-label="Last PM"><div class="cv">${pmCell}</div></td>
+        <td class="act">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn-primary btn-sm" data-p="${esc(s.prjId)}" onclick="quickLog(this.dataset.p)">Log PM</button>
             <button class="btn-secondary btn-sm" onclick="openFleetEdit(this.dataset.p)" data-p="${esc(s.prjId)}">Edit details</button>
@@ -1281,7 +1330,10 @@ function refreshProjectorOptions() {
   const fp = document.getElementById("fProjector");
   if (!fp) return;
   const cur = fp.value;
-  fp.innerHTML = state.screens.map(x => `<option value="${esc(x.prjId)}">${esc(x.prjId)} | ${esc(x.prjMake)} ${esc(x.prjModel)} (${esc(x.hallId)})</option>`).join("");
+  const mine = lsGet("10star_cmms_branch");
+  const opt = x => `<option value="${esc(x.prjId)}">${esc(x.prjId)} | ${esc(x.prjMake)} ${esc(x.prjModel)} (${esc(x.hallId)})</option>`;
+  const ordered = mine && mine !== "ALL" ? [...state.screens.filter(x => x.branch === mine), ...state.screens.filter(x => x.branch !== mine)] : state.screens;
+  fp.innerHTML = ordered.map(opt).join("");
   if (state.screens.some(x => x.prjId === cur)) fp.value = cur;
 }
 
@@ -1338,6 +1390,7 @@ function clearDraft() {
   localStorage.removeItem("10star_cmms_draft");
   document.getElementById("mntForm").reset();
   document.getElementById("fDate").value = todayStr();
+  prefillTech();
   onProjectorSelect();
   showToast("Draft cleared");
 }
@@ -1412,14 +1465,20 @@ function submitSwap(a, hoursInput, checked) {
   showToast(group === "other" ? "Saved" : `Swap saved. Registry updated for ${A0.hallId} and ${B0.hallId}.`);
 }
 
+function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function prefillTech() { const t = document.getElementById("fTech"); if (t && !t.value) t.value = lsGet("10star_cmms_tech"); }
+
 function initSwapFormReset() {
   document.getElementById("mntForm").reset();
   document.getElementById("fDate").value = todayStr();
+  prefillTech();
   onProjectorSelect();
 }
 
 function submitMaintenance(e) {
   e.preventDefault();
+  lsSet("10star_cmms_tech", document.getElementById("fTech").value.trim());
   const prjId = document.getElementById("fProjector").value;
   const s = state.screens.find(x => x.prjId === prjId);
   if (!s) { showError("No projector selected. Link the Google Sheet first."); return; }
@@ -2080,10 +2139,11 @@ function saveFleet(e) {
   showToast(`Added ${ids.hallId}`);
 }
 
+let branchTouched = false;
 function refreshBranchFilter() {
   const bf = document.getElementById("branchFilter");
   if (!bf) return;
-  const cur = bf.value || "ALL";
+  const cur = branchTouched ? (bf.value || "ALL") : (lsGet("10star_cmms_branch") || "ALL");
   bf.innerHTML = `<option value="ALL">All ${state.branches.length} Branches (${state.screens.length} Screens)</option>` +
     state.branches.map(b => `<option value="${esc(b.code)}">${esc(b.code)} — ${esc(b.name)} (${state.screens.filter(x => x.branch === b.code).length})</option>`).join("");
   if ([...bf.options].some(o => o.value === cur)) bf.value = cur;
@@ -2110,6 +2170,7 @@ function renderAll() {
 loadState();
 initDropdowns();
 renderAll();
+prefillTech();
 syncFromSheet(true);
 setInterval(() => { if (!document.hidden) syncFromSheet(false); }, 60000);
 window.addEventListener("online", () => syncFromSheet(false));
