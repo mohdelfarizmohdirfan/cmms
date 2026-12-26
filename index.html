@@ -235,6 +235,7 @@
       .cards td[data-label="Asset ID"] { display: none; }
       .cards td[data-label="Hall"] { font-size: 18px; padding-bottom: 2px; }
       .cards td[data-label="Seats"] { font-size: 13px; }
+      .cards td .cv input { width: 100% !important; max-width: 160px; }
     }
     @media (pointer: coarse) { button { min-height: 44px; } .btn-sm { min-height: 38px; } input, select, textarea { min-height: 44px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -476,7 +477,7 @@
         <span>Maintenance history</span>
         <button class="btn-secondary btn-sm" onclick="exportLogsCSV()">Download CSV</button>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap cards">
         <table>
           <thead>
             <tr>
@@ -511,7 +512,7 @@
         <button class="btn-secondary" onclick="editBranchKdmEmail()">Update KDM email</button>
       </div>
       <div id="kdmBranchMeta" style="font-size:13px; margin-bottom:12px; color:var(--blue);"></div>
-      <div class="table-wrap">
+      <div class="table-wrap cards">
         <table>
           <thead>
             <tr>
@@ -646,7 +647,7 @@
         </select>
         <label class="check-item" style="padding:6px 10px;"><input type="checkbox" id="mvInterOnly" onchange="renderMovements()" /><span>Inter-branch only</span></label>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap cards">
         <table>
           <thead>
             <tr>
@@ -674,7 +675,7 @@
       <label for="lampTech">Updated by *</label>
       <input type="text" id="lampTech" placeholder="Your name" />
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap cards">
       <table>
         <thead><tr><th>Hall</th><th>Projector</th><th>Current</th><th>New hours</th></tr></thead>
         <tbody id="lampBody"></tbody>
@@ -735,6 +736,19 @@
 <script>
 // No business data is stored in this file. All records are loaded from the linked Google Sheet.
 
+// Labels every cell from its column heading so the table can turn into cards on a phone.
+function labelCells(bodyId) {
+  const body = document.getElementById(bodyId);
+  if (!body) return;
+  const heads = [...body.closest("table").querySelectorAll("thead th")].map(h => h.textContent.trim());
+  body.querySelectorAll("tr").forEach(tr => {
+    [...tr.children].forEach((td, i) => {
+      if (td.classList.contains("empty") || td.hasAttribute("colspan")) return;
+      if (!td.dataset.label && heads[i]) td.dataset.label = heads[i];
+      if (!td.querySelector(":scope > .cv") && !td.classList.contains("act")) td.innerHTML = `<div class="cv">${td.innerHTML}</div>`;
+    });
+  });
+}
 const PM_CATEGORY = "Preventive (Routine PM)";
 const PM_INTERVAL_DAYS = 90;
 function dayNum(str) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(str || "")); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }
@@ -999,6 +1013,7 @@ function openLampModal() {
       <td>${Number(x.runtimeHrs).toLocaleString()} h</td>
       <td><input type="number" min="0" step="1" inputmode="numeric" id="lampIn${i}" value="${Number(x.runtimeHrs)}" aria-label="New runtime hours for ${esc(x.hallId)}" style="width:120px;" /></td>
     </tr>`).join("");
+  labelCells("lampBody");
   modalOpener = document.activeElement;
   document.getElementById("lampModal").style.display = "flex";
   setTimeout(() => { const f = document.getElementById(document.getElementById("lampTech").value ? "lampIn0" : "lampTech"); if (f) f.focus(); }, 30);
@@ -1553,6 +1568,7 @@ function renderLogs() {
       <td>${esc(l.tech)}<br><span style="font-size:12px;color:var(--muted);">RM ${Number(l.cost || 0).toFixed(2)}</span></td>
     </tr>`;
   }).join("");
+  labelCells("logsBody");
 }
 
 function renderKdmPreview() {
@@ -1562,22 +1578,24 @@ function renderKdmPreview() {
   const halls = state.screens.filter(s => s.branch === code);
 
   document.getElementById("kdmBranchMeta").innerHTML = `
-    <strong>${b.name} (${b.code})</strong> • ${b.city}, ${b.state} ${b.zip} •
-    Contact: ${b.contact} (${b.email}) •
-    KDM Delivery Email: <strong style="color:${b.kdmEmail?'#4ade80':'#fbbf24'};">${b.kdmEmail || 'MISSING — Click Update Branch KDM Email'}</strong>
+    <strong>${esc(b.name)} (${esc(b.code)})</strong><br>
+    ${esc(b.city)}, ${esc(b.state)} ${esc(b.zip)}<br>
+    Contact: ${esc(b.contact)} (${esc(b.email)})<br>
+    KDM delivery email: <strong style="color:${b.kdmEmail ? "var(--green)" : "var(--amber)"};">${esc(b.kdmEmail) || "missing. Click Update KDM email"}</strong>
   `;
 
   document.getElementById("kdmPreviewBody").innerHTML = halls.map(s => `
     <tr>
-      <td>Screen ${s.screenNum}</td>
-      <td>${s.srvMake} ${s.srvModel}</td>
+      <td>Screen ${esc(s.screenNum)}</td>
+      <td>${esc(s.srvMake)} ${esc(s.srvModel)}</td>
       <td><strong>${esc(s.srvSerial)}</strong></td>
       <td>${esc(s.srvFw)}</td>
-      <td>${s.prjMake} ${s.prjModel}</td>
+      <td>${esc(s.prjMake)} ${esc(s.prjModel)}</td>
       <td>${esc(s.prjSerial)}</td>
-      <td>7.1 • ${s.seats} Seats • ${s.ratio} • HFR: Yes</td>
+      <td>7.1, ${esc(s.seats)} seats, ${esc(s.ratio)}, HFR yes</td>
     </tr>
   `).join("");
+  labelCells("kdmPreviewBody");
 }
 
 function downloadBranchKdmCSV() {
@@ -1977,7 +1995,8 @@ function renderMovements() {
       <td><span class="badge ${typeBadge[m.moveType] || "badge-info"}">${esc(m.moveType)}</span>${isInterBranch(m) ? `<br><span class="badge badge-info" style="margin-top:4px;">Inter-branch</span>` : ""}</td>
       <td style="max-width:300px;font-size:12px;">${esc(m.reason)}${m.reason && m.notes ? "<br>" : ""}<span style="color:var(--muted);">${esc(m.notes)}</span></td>
       <td>${esc(m.tech) || "-"}</td>
-    </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No movements found.</td></tr>`;
+    </tr>`).join("") || `<tr><td class="empty" colspan="8">No movements found. Record one with the form above.</td></tr>`;
+  labelCells("mvBody");
   document.getElementById("mvCount").textContent = `Showing ${list.length} of ${all.length} records`;
 }
 
