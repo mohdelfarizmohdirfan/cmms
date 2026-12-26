@@ -127,3 +127,13 @@ Use it to track where each projector and media server has been. Pick a movement 
 - Anyone with the page link can open the page, but without the secret word they see no data.
 - Anyone who knows the secret word can read and edit records. Share it only with staff who need it.
 - Do not upload the `.xlsx` or any exported data to this repository.
+
+## Monthly lamp hours reminder
+
+During the first 7 days of every month, Fleet Overview shows a reminder with the number of screens that still need this month's lamp hours.
+
+1. Click **Update lamp hours**.
+2. Type your name, then enter the current runtime hours from each projector. Leave a box empty to skip that screen.
+3. Click **Save lamp hours**.
+
+Each screen gets one history record (category "Lamp Hours Update") and its runtime hours are updated in the sheet. A screen counts as done once it has any maintenance record dated this month, so a service log or lamp change also clears it. The reminder is worked out from the shared sheet, so it is the same for every branch and disappears when all screens are done. No Apps Script change is needed.

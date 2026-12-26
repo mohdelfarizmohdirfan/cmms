@@ -234,6 +234,7 @@
   <!-- TAB 1: DASHBOARD -->
   <section id="view-dashboard" class="view active" role="tabpanel">
     <div id="downBanner" class="down-banner"></div>
+    <div id="lampReminder" class="alert-banner" style="display:none;"></div>
     <div id="auditBanner" class="alert-banner"></div>
     <div class="kpi-grid" id="kpiGrid"></div>
 
@@ -623,6 +624,30 @@
 
 <footer class="site-footer">10STAR CINEMAS SDN. BHD. - 2026 - Designed by EL</footer>
 
+<div class="modal-bg" id="lampModal" onclick="if(event.target===this)closeLampModal()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="lampTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;">
+      <h2 id="lampTitle" class="section-title" style="margin:0;">Update lamp hours</h2>
+      <button type="button" class="btn-secondary btn-sm" onclick="closeLampModal()">Close</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Enter the current runtime hours from each projector. Leave a box empty to skip that screen. The hours are saved to the sheet and one history record is added per screen.</p>
+    <div class="form-group" style="max-width:340px;margin-bottom:14px;">
+      <label for="lampTech">Updated by *</label>
+      <input type="text" id="lampTech" placeholder="Your name" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Hall</th><th>Projector</th><th>Current</th><th>New hours</th></tr></thead>
+        <tbody id="lampBody"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+      <button type="button" class="btn-primary" onclick="saveLampHours()">Save lamp hours</button>
+      <button type="button" class="btn-secondary" onclick="closeLampModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="fleetModal" onclick="if(event.target===this)closeFleetModal()">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="fleetTitle">
     <div class="section-title"><span id="fleetTitle">Edit Fleet Details</span><button class="btn-secondary btn-sm" type="button" onclick="closeFleetModal()">Close</button></div>
@@ -894,6 +919,80 @@ function updateAlertIndicators(down) {
   document.title = down ? `(${down} DOWN) ${base}` : base;
 }
 
+// Monthly lamp-hours reminder. Shown on days 1-7 of each month until every screen has a log entry this month.
+// The check uses the shared Logs sheet, so it is the same for everyone and disappears once the hours are updated.
+function monthKey() { return todayStr().slice(0, 7); }
+function screensNeedingLampUpdate() {
+  const m = monthKey();
+  const done = new Set(state.logs.filter(l => String(l.date || "").slice(0, 7) === m && l.cat !== "Parts Swapping").map(l => l.prjId));
+  return state.screens.filter(x => !done.has(x.prjId));
+}
+function renderLampReminder() {
+  const el = document.getElementById("lampReminder");
+  if (!el) return;
+  const day = Number(todayStr().slice(8, 10));
+  const need = state.screens.length && day >= 1 && day <= 7 ? screensNeedingLampUpdate() : [];
+  if (!need.length) { el.style.display = "none"; el.innerHTML = ""; return; }
+  el.style.display = "flex";
+  el.innerHTML = `
+    <div><strong>Monthly reminder: update the lamp hours.</strong> ${need.length} of ${plural(state.screens.length, "screen")} still ${need.length === 1 ? "needs" : "need"} this month's runtime hours.</div>
+    <button class="btn-primary btn-sm" onclick="openLampModal()">Update lamp hours</button>`;
+}
+
+let lampRows = [];
+function openLampModal() {
+  lampRows = screensNeedingLampUpdate();
+  if (!lampRows.length) { showToast("All lamp hours are already updated this month"); return; }
+  const tech = (() => { try { return localStorage.getItem("10star_cmms_tech") || ""; } catch (e) { return ""; } })();
+  document.getElementById("lampTech").value = tech;
+  document.getElementById("lampBody").innerHTML = lampRows.map((x, i) => `
+    <tr>
+      <td><strong>${esc(x.hallId)}</strong></td>
+      <td>${esc(x.prjMake)} ${esc(x.prjModel)}<br><span style="font-size:12px;color:var(--muted);">${esc(x.lightType)}, rated ${Number(x.ratedHrs).toLocaleString()} h</span></td>
+      <td>${Number(x.runtimeHrs).toLocaleString()} h</td>
+      <td><input type="number" min="0" step="1" inputmode="numeric" id="lampIn${i}" value="${Number(x.runtimeHrs)}" aria-label="New runtime hours for ${esc(x.hallId)}" style="width:120px;" /></td>
+    </tr>`).join("");
+  modalOpener = document.activeElement;
+  document.getElementById("lampModal").style.display = "flex";
+  setTimeout(() => { const f = document.getElementById(document.getElementById("lampTech").value ? "lampIn0" : "lampTech"); if (f) f.focus(); }, 30);
+}
+function closeLampModal() {
+  document.getElementById("lampModal").style.display = "none";
+  if (modalOpener && document.contains(modalOpener)) modalOpener.focus();
+  modalOpener = null;
+}
+function saveLampHours() {
+  const tech = document.getElementById("lampTech").value.trim();
+  if (!tech) { showError("Enter who is updating the hours."); document.getElementById("lampTech").focus(); return; }
+  const updates = [];
+  for (let i = 0; i < lampRows.length; i++) {
+    const raw = document.getElementById("lampIn" + i).value.trim();
+    if (raw === "") continue;
+    const h = Number(raw);
+    if (!isFinite(h) || h < 0) { showError(`Runtime hours for ${lampRows[i].hallId} must be a number, 0 or more.`); document.getElementById("lampIn" + i).focus(); return; }
+    updates.push({ s: lampRows[i], h });
+  }
+  if (!updates.length) { showError("Enter the hours for at least one screen."); return; }
+  const lower = updates.filter(u => u.h < Number(u.s.runtimeHrs));
+  if (lower.length && !confirm(`${lower.map(u => u.s.hallId).join(", ")} ${lower.length === 1 ? "has" : "have"} fewer hours than before. Hours normally only go up (a lamp change resets them through Log Booth Maintenance). Save anyway?`)) return;
+  try { localStorage.setItem("10star_cmms_tech", tech); } catch (e) {}
+  updates.forEach((u, i) => {
+    const s = u.s, was = Number(s.runtimeHrs);
+    const log = {
+      id: newLogId("-L" + i), date: todayStr(), prjId: s.prjId, hallId: s.hallId, model: `${s.prjMake} ${s.prjModel}`,
+      cat: "Lamp Hours Update", hours: u.h, fl: "-", temp: "-", cost: 0, tech,
+      notes: u.h === was ? `Monthly check, hours unchanged at ${was} h` : `Monthly update, ${was} h to ${u.h} h`, checklist: []
+    };
+    state.logs.unshift(log);
+    s.runtimeHrs = u.h;
+    pushOp("addLog", { log, prjId: s.prjId, runtimeHrs: s.runtimeHrs, status: s.status, prjFw: s.prjFw }, log.id);
+  });
+  saveState();
+  closeLampModal();
+  renderAll();
+  showToast(`Lamp hours updated for ${plural(updates.length, "screen")}`);
+}
+
 function renderDashboard() {
   const totalSeats = state.screens.reduce((a, s) => a + s.seats, 0);
   const lampAlerts = state.screens.filter(s => lampAlert(s));
@@ -919,6 +1018,7 @@ function renderDashboard() {
     downBanner.innerHTML = "";
   }
   updateAlertIndicators(downScreens.length);
+  renderLampReminder();
 
   const banner = document.getElementById("auditBanner");
   if (!state.screens.length) {
@@ -1014,7 +1114,7 @@ function renderDashboard() {
       ? `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">Log Service</button>
          <button class="btn-secondary btn-sm" onclick="markScreenActive(this.dataset.p)" data-p="${p}">Mark Active</button>`
       : x.prjSerial === "MISSING"
-        ? `<button class="btn-secondary btn-sm" onclick="promptSerial(this.dataset.p)" data-p="${p}">Enter Serial</button>`
+        ? `<button class="btn-secondary btn-sm" onclick="openFleetEdit(this.dataset.p, 'flPrjSerial')" data-p="${p}">Enter serial</button>`
         : `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">Log Lamp Swap</button>`;
     return `
       <tr class="${isDown(x) ? "row-down" : isOff(x) ? "row-attn" : ""}">
@@ -1087,7 +1187,6 @@ function renderRegistry() {
         <td>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn-primary btn-sm" data-p="${esc(s.prjId)}" onclick="quickLog(this.dataset.p)">Log PM</button>
-            <button class="btn-secondary btn-sm" data-p="${esc(s.prjId)}" onclick="promptSerial(this.dataset.p)">Edit S/N</button>
             <button class="btn-secondary btn-sm" onclick="openFleetEdit(this.dataset.p)" data-p="${esc(s.prjId)}">Edit details</button>
           </div>
         </td>
@@ -1459,19 +1558,6 @@ function triggerDownload(content, filename) {
   const a = document.createElement("a");
   a.href = url; a.download = filename; a.click();
   URL.revokeObjectURL(url);
-}
-
-function promptSerial(prjId) {
-  const s = state.screens.find(x => x.prjId === prjId);
-  if (!s) return;
-  const val = prompt(`Enter verified projector serial number for ${s.prjId} (${s.prjMake} ${s.prjModel}):`, s.prjSerial === "MISSING" ? "" : s.prjSerial);
-  if (val && val.trim()) {
-    s.prjSerial = val.trim();
-    saveState();
-    pushOp("updateScreen", { prjId: s.prjId, fields: { prjSerial: s.prjSerial } });
-    renderAll();
-    showToast(`Updated ${s.prjId} serial number!`);
-  }
 }
 
 function editBranchKdmEmail() {
@@ -1871,7 +1957,7 @@ function fleetFill(x) {
   });
 }
 
-function openFleetEdit(prjId) {
+function openFleetEdit(prjId, focusId) {
   const x = state.screens.find(y => y.prjId === prjId);
   if (!x) return;
   fleetMode = "edit"; fleetPrjId = prjId;
@@ -1885,7 +1971,7 @@ function openFleetEdit(prjId) {
   document.getElementById("fleetHint").textContent = "Branch, screen number and IDs can not be changed after a screen is created. To log a lamp change or service, use Log Booth Maintenance so the history is kept.";
   document.getElementById("fleetSave").textContent = "Save Changes";
   modalOpener = document.activeElement; document.getElementById("fleetModal").style.display = "flex";
-  setTimeout(() => { const f = document.querySelector("#fleetModal select:not([disabled]), #fleetModal input:not([readonly])"); if (f) f.focus(); }, 30);
+  setTimeout(() => { const f = (focusId && document.getElementById(focusId)) || document.querySelector("#fleetModal select:not([disabled]), #fleetModal input:not([readonly])"); if (f) { f.focus(); if (focusId && f.select) f.select(); } }, 30);
 }
 
 function openFleetAdd() {
@@ -1932,6 +2018,7 @@ function closeFleetModal() {
 }
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && document.getElementById("fleetModal").style.display === "flex") closeFleetModal();
+  if (e.key === "Escape" && document.getElementById("lampModal").style.display === "flex") closeLampModal();
 });
 
 function readFleetForm() {
