@@ -194,6 +194,31 @@
     .sev label small { display: block; color: var(--muted); font-size: 13px; }
     .sev input { min-height: 0; margin-top: 4px; accent-color: var(--accent); }
     .sev label:has(input:checked) { border-color: var(--accent); background: rgba(212,180,98,0.1); }
+    /* Login and roles */
+    [hidden] { display: none !important; }
+    body.role-manager [data-admin] { display: none !important; }
+    #loginView { display: none; }
+    body.signed-out > *:not(#loginView):not(.toast):not(.site-footer):not(script) { display: none !important; }
+    body.signed-out #loginView { display: grid; place-items: center; flex: 1; padding: 32px 16px; }
+    .login-box { width: min(420px, 100%); }
+    .login-box .brand-logo { display: inline-flex; padding: 8px 14px; }
+    .login-box .brand-logo img { height: 76px; }
+    .login-box h1 { font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1.1; margin: 20px 0 4px; }
+    .login-rail { height: 12px; margin: 18px 0 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Crect x='7' y='3' width='10' height='6' rx='1.6' fill='%23D4B462' fill-opacity='.5'/%3E%3C/svg%3E") repeat-x -7px 0; }
+    .login-box form { display: grid; gap: 16px; }
+    .login-box input:not([type="checkbox"]) { font-size: 16px; min-height: 46px; width: 100%; }
+    .login-box button[type="submit"] { min-height: 48px; font-size: 16px; }
+    .role-btn { min-height: 60px; font-size: 18px; }
+    .linkish { background: none; border: none; color: var(--blue); padding: 6px 0; font-weight: 500; text-align: left; }
+    .linkish:hover { text-decoration: underline; }
+    .acct { position: relative; }
+    .acct-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 75; min-width: 230px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 12px; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+    .acct-menu p { padding: 8px 14px; font-size: 13px; color: var(--muted); }
+    .acct-menu button { display: block; width: 100%; text-align: left; background: transparent; color: var(--text); padding: 10px 14px; }
+    .acct-menu button:hover { background: var(--surface-3); }
+    @media (min-width: 701px) and (max-width: 1440px) { header { padding: 12px 16px; } .brand h1 { font-size: 23px; } .header-actions { gap: 7px; } .header-actions .pill { font-size: 12px; padding: 4px 9px; } }
+    @media (max-width: 700px) { .acct { margin-left: auto; } }
+    #acctName { display: inline-block; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
     .bottom-nav, .more-menu { display: none; }
     @media (min-width: 701px) and (max-width: 1440px) { nav[role="tablist"] { padding: 0 12px; gap: 0; } .tab-btn { padding: 12px 9px; font-size: 14px; } .tab-alert { margin-left: 5px; padding: 1px 6px; } }
     @media (max-width: 700px) {
@@ -279,7 +304,37 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
-<body>
+<body class="signed-out">
+
+<div id="loginView">
+  <div class="login-box">
+    <div class="brand-logo"><img src="data:image/png;base64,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" alt="10Star Cinemas" /></div>
+    <h1>Projector &amp; Booth CMMS</h1>
+    <div class="login-rail"></div>
+    <p id="lgMsg" role="alert" hidden style="margin-bottom:16px;"></p>
+    <form id="lg_link" hidden onsubmit="saveLink(event)">
+      <p style="color:var(--muted);">Set up this device once. Ask your IT Administrator for the link.</p>
+      <div class="form-group"><label for="lgUrl">System link</label><input id="lgUrl" type="url" required autocomplete="off" placeholder="https://script.google.com/…/exec"></div>
+      <button type="submit" class="btn-primary">Continue</button>
+      <button type="button" class="linkish" id="lgCancel" onclick="session ? enterApp() : showLogin('role')">Cancel</button>
+    </form>
+    <div id="lg_role" hidden>
+      <p style="color:var(--muted);margin-bottom:12px;">Choose your role</p>
+      <div style="display:grid;gap:12px;">
+        <button type="button" class="btn-primary role-btn" id="lgMgr" onclick="signIn('Cinema Manager', 'lgMgr', '')">Cinema Manager</button>
+        <button type="button" class="btn-secondary role-btn" onclick="showLogin('pass')">IT Administrator</button>
+      </div>
+      <button type="button" class="linkish" style="margin-top:14px;" onclick="showLogin('link')">Change system link</button>
+    </div>
+    <form id="lg_pass" hidden onsubmit="signInAdmin(event)">
+      <input type="text" autocomplete="username" value="IT Administrator" hidden>
+      <div class="form-group"><label for="lgPass">IT Administrator password</label><input id="lgPass" data-pw type="password" required autocomplete="current-password"></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);"><input type="checkbox" id="lgShow" onchange="togglePasswords(this.checked)"> Show password</label>
+      <button type="submit" id="lgBtn" class="btn-primary">Sign in</button>
+      <button type="button" class="linkish" onclick="showLogin('role')">Back</button>
+    </form>
+  </div>
+</div>
 
 <header>
   <div class="brand">
@@ -292,9 +347,15 @@
   <div class="header-actions">
     <span class="pill" id="draftStatus" data-mode="warn" role="status">Connecting…</span>
     <button class="btn-secondary btn-sm" id="syncBtn" onclick="syncNow()">Sync now</button>
-    <button class="btn-secondary btn-sm" onclick="configureSheet()">Set sheet link</button>
     <button class="btn-primary btn-sm" onclick="switchTab('maintenance')">+ Log booth service</button>
     <button class="btn-report btn-sm" onclick="openTicket()">Report a problem</button>
+    <div class="acct">
+      <button class="btn-secondary btn-sm" id="acctBtn" aria-haspopup="true" aria-expanded="false" onclick="toggleAcct()"><span id="acctName">Account</span> <span aria-hidden="true">▾</span></button>
+      <div class="acct-menu" id="acctMenu" hidden>
+        <button type="button" data-admin onclick="showLogin('link')">Change system link</button>
+        <button type="button" onclick="signOut()">Sign out or change role</button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -303,8 +364,8 @@
   <button class="tab-btn" role="tab" aria-selected="false" data-tab="registry" onclick="switchTab('registry')">2. Projector & IMB Registry (37)</button>
   <button class="tab-btn" role="tab" aria-selected="false" data-tab="maintenance" onclick="switchTab('maintenance')">3. Log Booth Maintenance</button>
   <button class="tab-btn" role="tab" aria-selected="false" data-tab="logs" onclick="switchTab('logs')">4. Service History</button>
-  <button class="tab-btn" role="tab" aria-selected="false" data-tab="kdm" onclick="switchTab('kdm')">5. Studio KDM Export</button>
-  <button class="tab-btn" role="tab" aria-selected="false" data-tab="movement" onclick="switchTab('movement')">6. Asset Movement</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-admin data-tab="kdm" onclick="switchTab('kdm')">5. Studio KDM Export</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-admin data-tab="movement" onclick="switchTab('movement')">6. Asset Movement</button>
   <button class="tab-btn" role="tab" aria-selected="false" data-tab="tickets" onclick="switchTab('tickets')">7. Tickets</button>
 </nav>
 
@@ -368,7 +429,7 @@
         <option value="AUDIT">Missing Serial / Audit Gap</option>
         <option value="PM">PM overdue</option>
       </select>
-      <button class="btn-primary btn-sm" type="button" onclick="openFleetAdd()">+ Add screen</button>
+      <button class="btn-primary btn-sm" type="button" data-admin onclick="openFleetAdd()">+ Add screen</button>
     </div>
 
     <div class="table-wrap cards">
@@ -383,7 +444,7 @@
             <th>Specs (Seats / Ratio / Audio)</th>
             <th>Status</th>
             <th>Last PM / next due</th>
-            <th>Actions</th>
+            <th data-admin>Actions</th>
           </tr>
         </thead>
         <tbody id="registryBody"></tbody>
@@ -583,7 +644,7 @@
       </div>
       <div class="table-wrap cards">
         <table>
-          <thead><tr><th>Ticket</th><th>Hall</th><th>Problem</th><th>Urgency</th><th>Reported by</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>Ticket</th><th>Hall</th><th>Problem</th><th>Urgency</th><th>Reported by</th><th>Status</th><th data-admin>Action</th></tr></thead>
           <tbody id="ticketBody"></tbody>
         </table>
       </div>
@@ -833,8 +894,8 @@
   <button type="button" id="bnMore" aria-haspopup="true" aria-expanded="false" onclick="toggleMoreMenu()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>More</span><i class="bn-badge" id="bnMoreBadge" hidden></i></button>
 </nav>
 <div class="more-menu" id="moreMenu" role="menu" hidden>
-  <button type="button" role="menuitem" data-go="kdm" onclick="switchTab('kdm')">Studio KDM export</button>
-  <button type="button" role="menuitem" data-go="movement" onclick="switchTab('movement')">Asset movement</button>
+  <button type="button" role="menuitem" data-admin data-go="kdm" onclick="switchTab('kdm')">Studio KDM export</button>
+  <button type="button" role="menuitem" data-admin data-go="movement" onclick="switchTab('movement')">Asset movement</button>
   <button type="button" role="menuitem" data-go="tickets" onclick="switchTab('tickets')">Problem tickets <span class="tab-alert" id="mmBadge" hidden></span></button>
 </div>
 
@@ -856,12 +917,115 @@ function labelCells(bodyId) {
     });
   });
 }
+// ---------- Login and roles ----------
+// The server checks every request. Hiding buttons here only keeps the screen simple for each role.
+const SESSION_KEY = "10star_session";
+const ROLE_ADMIN = "IT Administrator";
+const MANAGER_TABS = ["dashboard", "registry", "maintenance", "logs", "tickets"];
+let session = null;
+try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) {}
+if (session && !(session.token && session.role && session.exp > Date.now())) session = null;
+const isAdmin = () => !!session && session.role === ROLE_ADMIN;
+const canOpen = tab => isAdmin() || MANAGER_TABS.includes(tab);
+const show = (id, on) => { document.getElementById(id).hidden = !on; };
+
+function applyRole() {
+  document.body.classList.toggle("signed-out", !session);
+  document.body.classList.toggle("role-manager", !!session && !isAdmin());
+  if (!session) return;
+  document.getElementById("acctName").textContent = session.role;
+}
+// step: "link" (first use on this device), "role" or "pass" (IT Administrator)
+function showLogin(step, msg) {
+  document.querySelectorAll(".modal-bg").forEach(m => { m.style.display = "none"; });
+  toggleAcct(false); toggleMoreMenu(false);
+  document.body.classList.add("signed-out");
+  ["link", "role", "pass"].forEach(x => show("lg_" + x, x === step));
+  loginMsg(msg || "", !!msg);
+  document.querySelectorAll('#loginView input[type="password"], #loginView input[data-pw]').forEach(i => { i.value = ""; i.type = "password"; });
+  document.getElementById("lgShow").checked = false;
+  if (step === "link") document.getElementById("lgUrl").value = API_URL;
+  show("lgCancel", step === "link" && !!API_URL);
+  setTimeout(() => { const f = document.querySelector(`#lg_${step} input, #lg_${step} button`); if (f) f.focus(); }, 30);
+}
+function loginMsg(text, bad) {
+  const m = document.getElementById("lgMsg");
+  m.textContent = text; m.hidden = !text; m.style.color = bad ? "#FCA5A5" : "var(--muted)";
+}
+function togglePasswords(on) { document.querySelectorAll("#loginView input[data-pw]").forEach(i => { i.type = on ? "text" : "password"; }); }
+
+function saveLink(e) {
+  e.preventDefault();
+  const url = document.getElementById("lgUrl").value.trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) { loginMsg("The link must start with https://script.google.com and end with /exec.", true); return; }
+  API_URL = url;
+  localStorage.setItem("10star_cmms_api", url);
+  showLogin("role");
+}
+function startSession(r) {
+  if (lsGet("10star_last_role") !== r.role) { // never show one role's saved data to the other
+    state = { branches: [], screens: [], logs: [], movements: [], tickets: [] };
+    localStorage.removeItem(LS_KEY);
+  }
+  lsSet("10star_last_role", r.role);
+  session = { token: r.token, exp: r.exp, role: r.role };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+function enterApp() {
+  applyRole();
+  branchTouched = false;
+  switchTab("dashboard");
+  initDropdowns(); renderAll(); prefillTech();
+  return syncFromSheet(true);
+}
+async function loginPost(btnId, busy, action, data) {
+  const b = document.getElementById(btnId), label = b.textContent;
+  b.disabled = true; b.textContent = busy; loginMsg("");
+  try { return await apiPost(action, data); }
+  catch (e) { return { ok: false, error: "No reply from the server. Check the internet connection and try again." }; }
+  finally { b.disabled = false; b.textContent = label; }
+}
+async function signIn(role, btnId, password) {
+  const r = await loginPost(btnId, "Opening…", "login", { role, password });
+  if (!r.ok) { loginMsg(r.error === "Unauthorized" || r.error === "Please sign in again" ? "The Apps Script has not been updated for this login yet." : r.error, true); return; }
+  startSession(r);
+  document.getElementById("lgPass").value = "";
+  enterApp();
+}
+function signInAdmin(e) { e.preventDefault(); signIn(ROLE_ADMIN, "lgBtn", document.getElementById("lgPass").value); }
+// Ends the session but keeps changes that are still waiting to sync.
+function endSession(msg) {
+  session = null;
+  localStorage.removeItem(SESSION_KEY);
+  applyRole();
+  showLogin(API_URL ? "role" : "link", msg);
+}
+async function signOut() {
+  toggleAcct(false);
+  await flushQueue();
+  if (!session) return;
+  const n = getQueue().length;
+  if (n && !confirm(`${plural(n, "change")} on this device could not be sent yet and will be lost if you sign out. Sign out anyway?`)) return;
+  setQueue([]);
+  state = { branches: [], screens: [], logs: [], movements: [], tickets: [] };
+  [LS_KEY, "10star_cmms_draft"].forEach(k => localStorage.removeItem(k));
+  endSession("");
+  renderAll();
+}
+function toggleAcct(force) {
+  const m = document.getElementById("acctMenu"), b = document.getElementById("acctBtn");
+  const open = force === undefined ? m.hidden : force;
+  m.hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false");
+}
+document.addEventListener("click", e => { if (!e.target.closest(".acct")) toggleAcct(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") toggleAcct(false); });
+
 // ---------- Problem tickets ----------
 // A report is sent straight away and is never queued, so staff always know whether it really went out.
 let ticketsReady = true, ticketRef = "", ticketBusy = false;
 const el = id => document.getElementById(id);
 function openTicket() {
-  if (!state.screens.length) { showError("No halls are loaded yet. Link the sheet with Set sheet link first."); return; }
+  if (!state.screens.length) { showError("No halls are loaded yet. Click Sync now, then try again."); return; }
   if (!ticketBusy) {
     el("tkFormWrap").querySelector("form").reset();
     el("tkFormWrap").hidden = false; el("tkDone").hidden = true; el("tkErr").hidden = true;
@@ -892,12 +1056,12 @@ async function sendTicket(e) {
   const sev = document.querySelector('input[name="tkSev"]:checked');
   const data = { ref: ticketRef, prjId: el("tkHall").value, type: el("tkType").value, severity: sev ? sev.value : "", description: el("tkDesc").value.trim(), reporter: el("tkName").value.trim(), phone: el("tkPhone").value.trim() };
   if (!hall || !data.type || !data.severity || !data.description || !data.reporter || !data.phone) { fail("Fill in every field, then send again."); return; }
-  if (!API_URL) { fail("Not sent. No sheet is linked on this device, so use Set sheet link first."); return; }
   ticketBusy = true; el("tkErr").hidden = true; el("tkSend").disabled = true; el("tkSend").textContent = "Sending…";
   let r = null;
   try { r = await apiPost("addTicket", data); } catch (err) {}
   ticketBusy = false; el("tkSend").disabled = false; el("tkSend").textContent = "Send report";
   if (!r) { fail("No reply from the server. Check the internet and tap Send report again. If the show has stopped, phone the manager now."); return; }
+  if (r.auth) { endSession("Not sent. Please sign in again, then send the report. If the show has stopped, phone the manager now."); return; }
   if (!r.ok) { fail(r.error === "Unknown action" ? "Not sent. Tickets are not set up in the Apps Script yet. Phone the manager instead." : "Not sent. " + (r.error || "Try again.")); return; }
   lsSet("10star_tk_name", data.reporter); lsSet("10star_tk_phone", data.phone);
   el("tkId").textContent = r.id;
@@ -925,7 +1089,7 @@ function renderTickets() {
       <td><span class="badge ${t.severity === "Show stopped" ? "badge-danger" : t.severity === "Show affected" ? "badge-warn" : "badge-info"}">${esc(t.severity)}</span></td>
       <td>${esc(t.reporter)}<br><a href="tel:${esc(t.phone.replace(/[^\d+]/g, ""))}" style="color:var(--blue);">${esc(t.phone)}</a></td>
       <td><span class="badge ${t.status === "Solved" ? "badge-ok" : t.status === "In progress" ? "badge-info" : "badge-warn"}">${esc(t.status)}</span>${t.solvedAt ? `<br><span style="font-size:12px;color:var(--muted);">${esc(t.solvedAt)}</span>` : ""}${t.emailed === "Yes" ? "" : `<br><span style="font-size:12px;color:var(--amber);">Email not sent</span>`}</td>
-      <td class="act"><div style="display:flex;gap:6px;flex-wrap:wrap;">${t.status === "Solved" ? btn(t, "Open", "Reopen", "btn-secondary") : (t.status === "Open" ? btn(t, "In progress", "Start work", "btn-secondary") : btn(t, "Open", "Back to open", "btn-secondary")) + btn(t, "Solved", "Mark solved", "btn-primary")}</div></td>
+      <td class="act" data-admin><div style="display:flex;gap:6px;flex-wrap:wrap;">${t.status === "Solved" ? btn(t, "Open", "Reopen", "btn-secondary") : (t.status === "Open" ? btn(t, "In progress", "Start work", "btn-secondary") : btn(t, "Open", "Back to open", "btn-secondary")) + btn(t, "Solved", "Mark solved", "btn-primary")}</div></td>
     </tr>`).join("") || `<tr><td class="empty" colspan="7">${!ticketsReady ? "Tickets start working after the Apps Script is updated." : state.tickets.length ? "No tickets match these filters." : "No problems reported yet."}</td></tr>`;
   labelCells("ticketBody");
 }
@@ -979,7 +1143,7 @@ let state = { branches: [], screens: [], logs: [], movements: [], tickets: [] };
 const LS_KEY = "10star_cmms_v1";
 const Q_KEY = "10star_cmms_queue";
 let API_URL = localStorage.getItem("10star_cmms_api") || "";
-let API_KEY = localStorage.getItem("10star_cmms_key") || "";
+localStorage.removeItem("10star_cmms_key"); // the shared key was replaced by logins
 let flushing = false;
 
 function esc(v) {
@@ -1010,16 +1174,11 @@ function saveState() {
 function getQueue() { try { return JSON.parse(localStorage.getItem(Q_KEY)) || []; } catch (e) { return []; } }
 function setQueue(q) { localStorage.setItem(Q_KEY, JSON.stringify(q)); }
 
-async function apiGet() {
-  const url = API_URL + (API_URL.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(API_KEY);
-  const r = await fetch(url);
-  return r.json();
-}
 async function apiPost(action, data) {
   const r = await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ key: API_KEY, action, data })
+    body: JSON.stringify({ token: session ? session.token : "", action, data })
   });
   return r.json();
 }
@@ -1038,7 +1197,7 @@ function pushOp(action, data, tempId, opts) {
 }
 
 async function flushQueue() {
-  if (!API_URL || flushing) return;
+  if (!API_URL || !session || flushing) return;
   flushing = true;
   let needResync = false;
   try {
@@ -1048,6 +1207,8 @@ async function flushQueue() {
       let res;
       try { res = await apiPost(op.action, op.data); }
       catch (e) { setPill("Offline - " + q.length + " change(s) waiting to sync", "warn"); return; }
+      if (res.auth) { endSession("Please sign in again. Your unsent changes are kept on this device."); return; }
+      if (res.denied) { q = getQueue(); q.shift(); setQueue(q); needResync = true; showError("A change was not saved. " + res.error + "."); continue; }
       if (!res.ok) { setPill("Sheet error: " + (res.error || "unknown"), "bad"); return; }
       const tmpIds = op.tempIds || (op.tempId ? [op.tempId] : []);
       const newIds = res.ids || (res.id ? [res.id] : []);
@@ -1067,12 +1228,16 @@ async function flushQueue() {
 }
 
 async function syncFromSheet(full) {
-  if (!API_URL) { setPill("Local only (no sheet linked)", "warn"); return; }
+  if (!session) return;
+  const who = session.token;
   await flushQueue();
+  if (!session) return;
   if (getQueue().length) return;
   try {
-    const j = await apiGet();
+    const j = await apiPost("load", {});
+    if (j.auth) { endSession("Please sign in again."); return; }
     if (!j.ok) { setPill("Sheet error: " + (j.error || "unknown"), "bad"); return; }
+    if (!session || session.token !== who) return; // signed out while loading
     if (!j.screens.length) { setPill("Sheet is empty - import the xlsx first", "bad"); return; }
     state.branches = j.branches.map(b => Object.assign({}, b, { zip: String(b.zip), phone: String(b.phone) }));
     state.screens = j.screens.map(r => Object.assign({}, r, {
@@ -1104,24 +1269,13 @@ async function syncFromSheet(full) {
 }
 
 async function syncNow() {
-  if (!API_URL) { showError("No sheet is linked yet. Click Set sheet link and enter the Apps Script URL and access key."); return; }
+  if (!API_URL) { showError("Sign in first."); return; }
   const btn = document.getElementById("syncBtn");
   btn.disabled = true; btn.textContent = "Syncing…";
   let ok = false;
   try { ok = await syncFromSheet(true); } finally { btn.disabled = false; btn.textContent = "Sync now"; }
   if (ok) showToast("Synced with Google Sheets");
-  else showError("Could not sync. Check your internet connection, the Apps Script URL and the access key.");
-}
-
-function configureSheet() {
-  const url = prompt("Paste the Apps Script Web App URL (ends with /exec):", API_URL);
-  if (url === null) return;
-  const key = prompt("Enter the access key (same as ACCESS_KEY in Code.gs):", API_KEY);
-  if (key === null) return;
-  API_URL = url.trim(); API_KEY = key.trim();
-  localStorage.setItem("10star_cmms_api", API_URL);
-  localStorage.setItem("10star_cmms_key", API_KEY);
-  syncNow();
+  else showError("Could not sync. Check your internet connection and try again.");
 }
 
 function toggleMoreMenu(force) {
@@ -1134,6 +1288,7 @@ document.addEventListener("click", e => { if (!e.target.closest("#moreMenu") && 
 document.addEventListener("keydown", e => { if (e.key === "Escape") toggleMoreMenu(false); });
 
 function switchTab(tab) {
+  if (!canOpen(tab)) tab = "dashboard";
   toggleMoreMenu(false);
   document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("active", b.dataset.go === tab));
   document.getElementById("bnMore").classList.toggle("active", ["kdm", "movement", "tickets"].includes(tab));
@@ -1271,7 +1426,7 @@ function renderDashboard() {
   const totalSeats = state.screens.reduce((a, s) => a + s.seats, 0);
   const lampAlerts = state.screens.filter(s => lampAlert(s));
   const missingSerials = state.screens.filter(s => s.prjSerial === "MISSING");
-  const missingKdm = state.branches.filter(b => !b.kdmEmail);
+  const missingKdm = isAdmin() ? state.branches.filter(b => !b.kdmEmail) : [];
 
   const downScreens = state.screens.filter(isDown);
   const attnScreens = state.screens.filter(s => isOff(s) && !isDown(s));
@@ -1297,7 +1452,7 @@ function renderDashboard() {
   const banner = document.getElementById("auditBanner");
   if (!state.screens.length) {
     banner.style.display = "flex";
-    banner.innerHTML = `<div><strong>No data loaded yet.</strong> Click "Set sheet link" at the top and enter the Apps Script URL and access key.</div>`;
+    banner.innerHTML = `<div><strong>No data loaded yet.</strong> Click Sync now to load it.</div>`;
   } else if (missingSerials.length || missingKdm.length) {
     banner.style.display = "flex";
     banner.innerHTML = `
@@ -1366,7 +1521,7 @@ function renderDashboard() {
         </div>
         <div style="font-size:13px;color:var(--muted);">${esc(b.city)}, ${esc(b.state)}. ${plural(halls.length, "screen")}, ${plural(seats, "seat")}</div>
         <div style="font-size:13px;">Projectors: <strong>${esc(models)}</strong></div>
-        <div style="font-size:11px;color:${b.kdmEmail ? 'var(--muted)' : 'var(--amber)'};">
+        <div data-admin style="font-size:11px;color:${b.kdmEmail ? 'var(--muted)' : 'var(--amber)'};">
           KDM email: ${esc(b.kdmEmail) || 'missing'}
         </div>
       </div>
@@ -1390,7 +1545,7 @@ function renderDashboard() {
     const action = isOff(x)
       ? `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">Log service</button>
          <button class="btn-secondary btn-sm" onclick="markScreenActive(this.dataset.p)" data-p="${p}">Mark Active</button>`
-      : x.prjSerial === "MISSING"
+      : x.prjSerial === "MISSING" && isAdmin()
         ? `<button class="btn-secondary btn-sm" onclick="openFleetEdit(this.dataset.p, 'flPrjSerial')" data-p="${p}">Enter serial</button>`
         : `<button class="btn-primary btn-sm" onclick="quickLog(this.dataset.p)" data-p="${p}">${lampAlert(x) ? "Log lamp swap" : "Log PM"}</button>`;
     return `
@@ -1429,7 +1584,7 @@ function renderRegistry() {
 
   const regBody = document.getElementById("registryBody");
   if (!filtered.length) {
-    regBody.innerHTML = `<tr><td class="empty" colspan="9">${state.screens.length ? "No screens match these filters. Clear the search or choose All in the filters." : "No screens loaded yet. Link your sheet with Set sheet link, or use Add screen."}</td></tr>`;
+    regBody.innerHTML = `<tr><td class="empty" colspan="9">${state.screens.length ? "No screens match these filters. Clear the search or choose All in the filters." : "No screens loaded yet. Click Sync now to load them."}</td></tr>`;
     return;
   }
   regBody.innerHTML = filtered.map(s => {
@@ -1460,7 +1615,7 @@ function renderRegistry() {
         </td>
         <td data-label="Status">${statusBadge}</td>
         <td data-label="Last PM"><div class="cv">${pmCell}</div></td>
-        <td class="act">
+        <td class="act" data-admin>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn-primary btn-sm" data-p="${esc(s.prjId)}" onclick="quickLog(this.dataset.p)">Log PM</button>
             <button class="btn-secondary btn-sm" onclick="openFleetEdit(this.dataset.p)" data-p="${esc(s.prjId)}">Edit details</button>
@@ -1708,7 +1863,7 @@ function submitMaintenance(e) {
   lsSet("10star_cmms_tech", document.getElementById("fTech").value.trim());
   const prjId = document.getElementById("fProjector").value;
   const s = state.screens.find(x => x.prjId === prjId);
-  if (!s) { showError("No projector selected. Link the Google Sheet first."); return; }
+  if (!s) { showError("No projector selected. Click Sync now to load the halls."); return; }
   const cat = document.getElementById("fCategory").value;
   const hoursInput = Number(document.getElementById("fHours").value);
   const fw = document.getElementById("fFirmware").value.trim();
@@ -2401,10 +2556,9 @@ function renderAll() {
 }
 
 loadState();
-initDropdowns();
-renderAll();
-prefillTech();
-syncFromSheet(true);
+applyRole();
+if (session && API_URL) enterApp();
+else showLogin(API_URL ? "role" : "link");
 setInterval(() => { if (!document.hidden) syncFromSheet(false); }, 60000);
 window.addEventListener("online", () => syncFromSheet(false));
 </script>

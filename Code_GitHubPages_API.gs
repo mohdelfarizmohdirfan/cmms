@@ -2,7 +2,7 @@
  * 10Star CMMS - Google Sheets API (Apps Script Web App) - for the GitHub Pages version
  * Sheets required (row 1 = headers): Branches, Screens, Logs, Movements
  * (The Movements tab is created automatically on first use; rows from an old Transfers tab are copied into it once.)
- * Set ACCESS_KEY to a secret word; the same word is entered in the portal ("Set Sheet Link").
+ * Set ADMIN_PASSWORD below. The portal asks for it when someone chooses IT Administrator.
  *
  * Actions: addLog, updateScreen, updateBranch, swap (exchange between two halls),
  *          install (new/spare unit installed in a hall), move (unit leaves a hall / moves between places),
@@ -12,7 +12,7 @@
  * Problem reports are emailed to ALERT_EMAIL. After setting it, run testTicketEmail once from the
  * editor and approve the permission to send email. Do this BEFORE deploying the new version.
  */
-const ACCESS_KEY = 'CHANGE-ME';
+const ADMIN_PASSWORD = ''; // password for the IT Administrator role, at least 8 characters
 const ALERT_EMAIL = ''; // your Outlook address, e.g. 'name@company.com'. Separate two or more with a comma.
 
 const SCREEN_EDITABLE = ['prjSerial', 'prjFw', 'srvSerial', 'srvFw', 'status', 'runtimeHrs', 'notes'];
@@ -33,42 +33,122 @@ const SWAP_FIELDS = {
   lamp: ['runtimeHrs']
 };
 
-function doGet(e) {
-  if (!authOk_((e.parameter || {}).key)) return json_({ ok: false, error: 'Unauthorized' });
-  return json_({
-    ok: true,
-    branches: read_('Branches'),
-    screens: read_('Screens'),
-    logs: read_('Logs').reverse(), // newest first
-    movements: (movementSheet_(), read_('Movements')),
-    tickets: SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Tickets') ? read_('Tickets').reverse() : []
-  });
+// ---------- Login and roles ----------
+// Cinema Manager opens without a password. IT Administrator needs ADMIN_PASSWORD.
+// What each role may do is checked here on every request, not only in the page.
+const ROLE_ADMIN = 'IT Administrator';
+const ROLE_MANAGER = 'Cinema Manager';
+const SESSION_HOURS = {}; SESSION_HOURS[ROLE_ADMIN] = 12; SESSION_HOURS[ROLE_MANAGER] = 24 * 30;
+const MAX_FAILS = 5, LOCK_MINUTES = 15;
+
+// Returns '' when the role may do this action, or the reason why not.
+function denied_(user, action, d) {
+  if (user.role === ROLE_ADMIN) return '';
+  const no = 'Your role is not allowed to do this';
+  if (user.role !== ROLE_MANAGER) return no;
+  if (['addLog', 'swap', 'addTicket'].indexOf(action) >= 0) return '';
+  const only = function (allowed) { const k = Object.keys(d.fields || {}); return k.length > 0 && k.every(function (x) { return allowed.indexOf(x) >= 0; }); };
+  if (action === 'updateScreen' && only(['prjSerial', 'srvSerial'])) return ''; // serial numbers on the service form
+  if (action === 'editScreen' && only(['status']) && d.fields.status === 'Active') return ''; // Mark Active on Fleet Overview
+  return no;
 }
 
+function secret_() {
+  const p = PropertiesService.getScriptProperties();
+  let s = p.getProperty('SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('SECRET', s); }
+  return s;
+}
+function hmac_(text, key) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text, key, Utilities.Charset.UTF_8)).replace(/=+$/, ''); }
+function same_(a, b) {
+  a = String(a); b = String(b);
+  let x = a.length ^ b.length;
+  for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i % (b.length || 1));
+  return x === 0;
+}
+// Changing ADMIN_PASSWORD signs out every IT Administrator.
+function sessionKey_(role) { return secret_() + (role === ROLE_ADMIN ? '|' + ADMIN_PASSWORD : ''); }
+function verify_(token) {
+  const p = String(token || '').split('.');
+  if (p.length !== 3) return null;
+  const role = p[0] === 'A' ? ROLE_ADMIN : p[0] === 'M' ? ROLE_MANAGER : '';
+  if (!role || (role === ROLE_ADMIN && ADMIN_PASSWORD.length < 8)) return null;
+  if (!same_(p[2], hmac_(p[0] + '.' + p[1], sessionKey_(role)))) return null;
+  return Number(p[1]) > Date.now() ? { role: role } : null;
+}
+function login_(d) {
+  if (d.role === ROLE_ADMIN) {
+    if (ADMIN_PASSWORD.length < 8) return { ok: false, error: 'Set ADMIN_PASSWORD in the Apps Script first (at least 8 characters)' };
+    const cache = CacheService.getScriptCache();
+    const fails = Number(cache.get('adminFails') || 0);
+    if (fails >= MAX_FAILS) return { ok: false, error: 'Too many wrong passwords. Wait ' + LOCK_MINUTES + ' minutes, then try again.' };
+    if (!same_(hmac_(String(d.password || ''), secret_()), hmac_(ADMIN_PASSWORD, secret_()))) {
+      cache.put('adminFails', String(fails + 1), LOCK_MINUTES * 60);
+      return { ok: false, error: 'Wrong password' };
+    }
+    cache.remove('adminFails');
+  } else if (d.role !== ROLE_MANAGER) return { ok: false, error: 'Choose a role' };
+  const exp = Date.now() + SESSION_HOURS[d.role] * 3600000;
+  const body = (d.role === ROLE_ADMIN ? 'A.' : 'M.') + exp;
+  return { ok: true, token: body + '.' + hmac_(body, sessionKey_(d.role)), exp: exp, role: d.role };
+}
+
+// Everything the signed-in person may see. Cinema Managers do not receive contacts, KDM emails or movements.
+function load_(user) {
+  const admin = user.role === ROLE_ADMIN;
+  const out = {
+    ok: true,
+    role: user.role,
+    branches: read_('Branches').map(function (b) { return admin ? b : { code: b.code, name: b.name, city: b.city, state: b.state, zip: b.zip }; }),
+    screens: read_('Screens'),
+    logs: read_('Logs').reverse(), // newest first
+    movements: [],
+    tickets: SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Tickets') ? read_('Tickets').reverse() : []
+  };
+  if (admin) {
+    movementSheet_();
+    out.movements = read_('Movements');
+  }
+  return out;
+}
+
+function doGet() { return json_({ ok: false, error: 'Please sign in on the portal' }); }
+
+const ACTIONS = {
+  addLog: function (d) { return addLog_(d); },
+  updateScreen: function (d) { return updateRow_('Screens', 'prjId', d.prjId, d.fields, SCREEN_EDITABLE); },
+  updateBranch: function (d) { return updateRow_('Branches', 'code', d.code, d.fields, BRANCH_EDITABLE); },
+  swap: function (d) { return swap_(d); },
+  install: function (d) { return install_(d); },
+  move: function (d) { return move_(d); },
+  editScreen: function (d) { return editScreen_(d); },
+  addScreen: function (d) { return addScreen_(d); },
+  addTicket: function (d) { return addTicket_(d); },
+  updateTicket: function (d) { return updateTicket_(d); }
+};
+
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  let lock = null;
   try {
     const body = JSON.parse(e.postData.contents);
-    if (!authOk_(body.key)) return json_({ ok: false, error: 'Unauthorized' });
     const d = body.data || {};
-    if (body.action === 'addLog') return json_(addLog_(d));
-    if (body.action === 'updateScreen') return json_(updateRow_('Screens', 'prjId', d.prjId, d.fields, SCREEN_EDITABLE));
-    if (body.action === 'updateBranch') return json_(updateRow_('Branches', 'code', d.code, d.fields, BRANCH_EDITABLE));
-    if (body.action === 'swap') return json_(swap_(d));
-    if (body.action === 'install') return json_(install_(d));
-    if (body.action === 'move') return json_(move_(d));
-    if (body.action === 'editScreen') return json_(editScreen_(d));
-    if (body.action === 'addScreen') return json_(addScreen_(d));
-    if (body.action === 'addTicket') return json_(addTicket_(d));
-    if (body.action === 'updateTicket') return json_(updateTicket_(d));
-    return json_({ ok: false, error: 'Unknown action' });
+    const action = String(body.action || '');
+    if (action === 'login') { lock = lock_(); return json_(login_(d)); }
+    const user = verify_(body.token);
+    if (!user) return json_({ ok: false, auth: true, error: 'Please sign in again' });
+    if (action === 'load') return json_(load_(user));
+    if (!Object.prototype.hasOwnProperty.call(ACTIONS, action)) return json_({ ok: false, error: 'Unknown action' });
+    const no = denied_(user, action, d);
+    if (no) return json_({ ok: false, denied: true, error: no });
+    lock = lock_();
+    return json_(ACTIONS[action](d));
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
-    lock.releaseLock();
+    if (lock) lock.releaseLock();
   }
 }
+function lock_() { const l = LockService.getScriptLock(); l.waitLock(20000); return l; }
 
 function addLog_(d) {
   const id = appendLog_(d.log || {});
@@ -512,5 +592,4 @@ function sheet_(name) {
   return sh;
 }
 function headers_(sh) { return sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]; }
-function authOk_(key) { return ACCESS_KEY === 'CHANGE-ME' ? false : String(key || '') === ACCESS_KEY; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

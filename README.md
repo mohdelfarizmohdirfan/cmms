@@ -8,7 +8,7 @@ and is read and written through a Google Apps Script web app.
 
 **This repository contains no business data.** Serial numbers, contacts and
 maintenance records are stored only in the Google Sheet and are loaded after
-the access key is entered.
+the user signs in.
 
 ## How it works
 
@@ -41,7 +41,7 @@ Phone / PC  ->  index.html (GitHub Pages)  ->  Apps Script Web App  ->  Google S
 ### 2. Add the Apps Script
 1. In the sheet, open **Extensions > Apps Script**.
 2. Delete the default code and paste in `Code_GitHubPages_API.gs`.
-3. Change `ACCESS_KEY` from `CHANGE-ME` to your own secret word.
+3. Type a password for the IT Administrator role in `ADMIN_PASSWORD` (at least 8 characters) and your email address in `ALERT_EMAIL`. Save.
 4. Click **Deploy > New deployment > Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone**
@@ -53,13 +53,29 @@ Phone / PC  ->  index.html (GitHub Pages)  ->  Apps Script Web App  ->  Google S
 3. Go to **Settings > Pages**. Set Source to **Deploy from a branch**, branch **main**, folder **/ (root)**, then Save.
 4. After a minute or two the link appears: `https://<owner>.github.io/<repository>/`
 
-### 4. Connect each device
-1. Open the GitHub Pages link.
-2. Click **Set sheet link**.
-3. Paste the Apps Script URL, then enter the secret word.
-4. The badge should turn green and say **Synced with Google Sheets**.
+### 4. Set up each device
+1. Open the portal. The first time, it asks for the **system link**: paste the Apps Script URL. This is needed once per phone or PC.
+2. Choose your role. Only IT Administrator asks for a password.
 
-This is needed once per phone or PC. The browser remembers it afterwards.
+## Logins and roles
+
+| | Cinema Manager | IT Administrator |
+|---|---|---|
+| 1. Fleet Overview | Yes, including Mark Active and lamp hours | Yes |
+| 2. Registry | View only | View, add and edit |
+| 3. Log Booth Maintenance | Yes, including serial numbers and Parts Swapping | Yes |
+| 4. Service History | Yes | Yes |
+| 5. Studio KDM Export | No | Yes |
+| 6. Asset Movement | No | Yes |
+| 7. Tickets | Send and view | Send, view and change status |
+| Password | Not needed | Needed |
+| Stays signed in for | 30 days | 12 hours |
+
+The Apps Script checks the role on every request. Managers are never sent KDM emails, branch contacts or movements.
+
+**Changing the IT password:** edit `ADMIN_PASSWORD` in the Apps Script, save, and deploy a new version. This signs out every IT Administrator.
+
+Five wrong passwords lock new IT sign-ins for 15 minutes. Signing in needs the internet, but a signed-in device keeps working offline. To change role, tap the role name in the header, then **Sign out or change role**.
 
 ## Daily use
 
@@ -111,14 +127,16 @@ Use it to track where each projector and media server has been. Pick a movement 
 
 - **Page changes:** upload a new `index.html` to the repository and commit. The site updates in 1–2 minutes.
 - **Script changes:** edit the code in Apps Script, then **Deploy > Manage deployments > Edit > New version > Deploy**. The URL stays the same.
-- **Changing the secret word:** edit `ACCESS_KEY`, deploy a new version, then re-enter the word with **Set sheet link** on each device.
+- **After pasting a new script:** put your own values back in `ADMIN_PASSWORD` and `ALERT_EMAIL`.
 
 ## Troubleshooting
 
 | Message | What to do |
 |---------|-----------|
-| `No data loaded yet` | Click **Set sheet link** and enter the URL and secret word. |
-| `Sheet error: Unauthorized` | The secret word is wrong, or `ACCESS_KEY` is still `CHANGE-ME`. |
+| `No data loaded yet` | Click **Sync now**. |
+| `The Apps Script has not been updated for this login yet` | Paste the new script and deploy a **new version**. |
+| `Too many wrong passwords` | Wait 15 minutes, then try again. |
+| `Set ADMIN_PASSWORD in the Apps Script first` | `ADMIN_PASSWORD` is empty or too short. Set it and deploy a new version. |
 | `Sheet error: Missing sheet tab` | A tab was renamed or deleted. Restore the names `Branches`, `Screens`, `Logs` (the `Movements` tab is created automatically if it is missing). |
 | `Sheet is empty - import the xlsx first` | The `Screens` tab has no rows. Re-import the data. |
 | `Offline - N change(s) waiting to sync` | No internet. Entries are saved on the device and send when it reconnects. |
@@ -126,8 +144,8 @@ Use it to track where each projector and media server has been. Pick a movement 
 
 ## Security notes
 
-- Anyone with the page link can open the page, but without the secret word they see no data.
-- Anyone who knows the secret word can read and edit records. Share it only with staff who need it.
+- Without the system link, the page shows no data. **Anyone who has the system link can enter as Cinema Manager without a password**, so send it only to staff and never post it publicly.
+- Anyone who can open the Google Sheet or the Apps Script can see everything, including the IT password. Share them only with IT.
 - Do not upload the `.xlsx` or any exported data to this repository.
 
 ## Monthly lamp hours reminder
@@ -156,14 +174,13 @@ Staff tap **Report a problem** in the header, fill in the form and tap **Send re
 
 The report needs an internet connection and is not kept for later. If it does not go through, the form says so and keeps what was typed. If the ticket is saved but the email fails, staff are told to phone, and the ticket shows "Email not sent".
 
-In tab 7 a ticket can be moved between Open, In progress and Solved. When a ticket is solved and the hall is still marked as down, the portal asks whether to mark it Active. Anyone with the access key can change a ticket.
+In tab 7 a ticket can be moved between Open, In progress and Solved. When a ticket is solved and the hall is still marked as down, the portal asks whether to mark it Active. Only an IT Administrator can change a ticket.
 
 ### Turning on the emails
 
-1. In Apps Script, copy your current `ACCESS_KEY` somewhere safe, then replace all the code with `Code_GitHubPages_API.gs`.
-2. Put your key back in `ACCESS_KEY` and your email address in `ALERT_EMAIL`. Save.
-3. Choose `testTicketEmail` in the function list at the top, click **Run**, and approve the permission to send email.
-4. Check that the test email arrived. Look in Junk too, and mark it as not junk.
-5. **Deploy > Manage deployments > Edit > New version > Deploy**. The URL stays the same.
+1. In Apps Script, type your address in `ALERT_EMAIL`. Save.
+2. Choose `testTicketEmail` in the function list, click **Run**, and approve the permission to send email.
+3. Check that the test email arrived. Look in Junk too, and mark it as not junk.
+4. **Deploy > Manage deployments > Edit > New version > Deploy**. The URL stays the same.
 
-Never put your real key or email address in the copy on GitHub, because the repository is public. Google limits how many emails a script can send each day.
+Never put your real password or email address in the copy on GitHub, because the repository is public. Google limits how many emails a script can send each day.
