@@ -188,6 +188,7 @@
     .toast.err { background: var(--red); color: #2B0707; }
     .site-footer { margin-top: auto; padding: 18px 20px; text-align: center; font-size: 13px; letter-spacing: 0.5px; color: var(--muted); border-top: 1px solid var(--border); background: #070D1B; }
 
+    .bottom-nav, .more-menu { display: none; }
     @media (max-width: 700px) {
       header { position: relative; padding: 12px 16px; }
       .brand { gap: 12px; }
@@ -202,6 +203,33 @@
       .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .kpi-grid .card { padding: 12px 14px; }
       .kpi-val { font-size: 32px; }
+
+      /* Bottom navigation on phones */
+      nav[role="tablist"] { display: none; }
+      body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+      .header-actions button[onclick*="maintenance"] { display: none; }
+      .bottom-nav {
+        display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+        background: rgba(7,13,27,0.97); border-top: 1px solid var(--border-strong);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); backdrop-filter: blur(8px);
+      }
+      .bottom-nav button {
+        position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 54px;
+        background: transparent; color: var(--muted); border: none; border-radius: 10px; padding: 4px 2px; font-size: 11px; font-weight: 600;
+      }
+      .bottom-nav button.active { color: var(--accent); }
+      .bottom-nav button.active::before { content: ""; position: absolute; top: -7px; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+      .bottom-nav .bn-main svg { background: var(--accent); color: var(--accent-ink); border-radius: 50%; padding: 4px; width: 30px; height: 30px; }
+      .bottom-nav .bn-main.active { color: var(--accent); }
+      .bn-badge { position: absolute; top: 2px; left: 54%; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; }
+      .more-menu {
+        position: fixed; right: 8px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 71; min-width: 210px;
+        background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 12px; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      }
+      .more-menu:not([hidden]) { display: block; }
+      .more-menu button { display: block; width: 100%; text-align: left; background: transparent; color: var(--text); padding: 12px 14px; font-size: 15px; }
+      .more-menu button.active { color: var(--accent); }
+      .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 
       /* Compact header on phones */
       .brand p { display: none; }
@@ -232,6 +260,9 @@
       .cards tr.row-down td, .cards tr.row-down td:first-child, .cards tr.row-attn td:first-child { box-shadow: none; background: transparent; }
       .cards .progress-bar { margin-left: auto; width: 100%; max-width: 160px; }
       .cards td .cv { flex: 1; text-align: right; }
+      .cards td > div { min-width: 0; }
+      .cards .badge { white-space: normal; text-align: right; }
+      .cards td[data-label="Issue"] > div { align-items: flex-end !important; }
       .cards td[data-label="Asset ID"] { display: none; }
       .cards td[data-label="Hall"] { font-size: 18px; padding-bottom: 2px; }
       .cards td[data-label="Seats"] { font-size: 13px; }
@@ -731,6 +762,18 @@
   </div>
 </div>
 
+<nav class="bottom-nav" aria-label="Main sections">
+  <button type="button" data-go="dashboard" class="active" onclick="switchTab('dashboard')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span><i class="bn-badge" id="bnBadge" hidden></i></button>
+  <button type="button" data-go="registry" onclick="switchTab('registry')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Registry</span></button>
+  <button type="button" data-go="maintenance" class="bn-main" onclick="switchTab('maintenance')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Log service</span></button>
+  <button type="button" data-go="logs" onclick="switchTab('logs')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>History</span></button>
+  <button type="button" id="bnMore" aria-haspopup="true" aria-expanded="false" onclick="toggleMoreMenu()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>More</span></button>
+</nav>
+<div class="more-menu" id="moreMenu" role="menu" hidden>
+  <button type="button" role="menuitem" data-go="kdm" onclick="switchTab('kdm')">Studio KDM export</button>
+  <button type="button" role="menuitem" data-go="movement" onclick="switchTab('movement')">Asset movement</button>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite">Saved!</div>
 
 <script>
@@ -926,7 +969,19 @@ function configureSheet() {
   syncNow();
 }
 
+function toggleMoreMenu(force) {
+  const m = document.getElementById("moreMenu"), b = document.getElementById("bnMore");
+  const open = force === undefined ? m.hidden : force;
+  m.hidden = !open;
+  b.setAttribute("aria-expanded", open ? "true" : "false");
+}
+document.addEventListener("click", e => { if (!e.target.closest("#moreMenu") && !e.target.closest("#bnMore")) toggleMoreMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") toggleMoreMenu(false); });
+
 function switchTab(tab) {
+  toggleMoreMenu(false);
+  document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("active", b.dataset.go === tab));
+  document.getElementById("bnMore").classList.toggle("active", tab === "kdm" || tab === "movement");
   document.querySelectorAll(".tab-btn").forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById(`view-${tab}`).classList.add("active");
@@ -976,6 +1031,8 @@ function markScreenActive(prjId) {
 function updateAlertIndicators(down) {
   const tab = document.querySelector('[data-tab="dashboard"]');
   if (tab) tab.innerHTML = "1. Fleet Overview" + (down ? `<span class="tab-alert">${down} Down</span>` : "");
+  const bd = document.getElementById("bnBadge");
+  if (bd) { bd.hidden = !down; bd.textContent = down || ""; }
   const base = "10Star Cinemas | Projector & Booth CMMS";
   document.title = down ? `(${down} DOWN) ${base}` : base;
 }
@@ -1169,7 +1226,7 @@ function renderDashboard() {
   wb.innerHTML = watchItems.length ? watchItems.map(x => {
     const pct = Math.round((x.runtimeHrs / x.ratedHrs) * 100);
     const issues = [];
-    if (isDown(x)) issues.push(`<span class="badge badge-danger">SCREEN DOWN — ${esc(x.status)}</span>`);
+    if (isDown(x)) issues.push(`<span class="badge badge-danger">Screen down: ${esc(x.status)}</span>`);
     else if (isOff(x)) issues.push(`<span class="badge badge-warn">${esc(x.status)}</span>`);
     if (x.prjSerial === "MISSING") issues.push(`<span class="badge badge-warn">Missing Chassis Serial</span>`);
     if (lampAlert(x)) issues.push(`<span class="badge badge-danger">${pct}% Bulb Lifespan Reached</span>`);

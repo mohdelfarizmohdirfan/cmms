@@ -145,3 +145,5 @@ The registry has a **Last PM / next due** column. The last PM is the most recent
 ## On a phone
 
 The registry and the watchlist show one card per screen, with the hall name, status and buttons. The browser remembers the last branch chosen in the registry, so that branch's projectors are listed first in the maintenance form. It also remembers the name typed in Performed By and Updated by.
+
+On a phone the sections are in a bar at the bottom of the screen: Overview, Registry, Log service, History and More. **More** opens Studio KDM export and Asset movement. The red number on Overview is how many screens are down.
